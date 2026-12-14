@@ -1,0 +1,374 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B0DA00000000000000000001 /* KotobaCore in Frameworks */ = {isa = PBXBuildFile; productRef = B0DA00000000000000000002 /* KotobaCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B0DA00000000000000000003 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B0DA00000000000000000013 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B0DA0000000000000000000C;
+			remoteInfo = KotobaBridge;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		B0DA00000000000000000004 /* KotobaBridge.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KotobaBridge.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B0DA00000000000000000005 /* KotobaBridgeUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KotobaBridgeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		B0DA00000000000000000006 /* KotobaBridge */ = {isa = PBXFileSystemSynchronizedRootGroup; path = KotobaBridge; sourceTree = "<group>"; };
+		B0DA00000000000000000007 /* KotobaBridgeUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = KotobaBridgeUITests; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B0DA00000000000000000008 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B0DA00000000000000000001 /* KotobaCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B0DA00000000000000000009 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		B0DA0000000000000000000A = {
+			isa = PBXGroup;
+			children = (
+				B0DA00000000000000000006 /* KotobaBridge */,
+				B0DA00000000000000000007 /* KotobaBridgeUITests */,
+				B0DA0000000000000000000B /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B0DA0000000000000000000B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B0DA00000000000000000004 /* KotobaBridge.app */,
+				B0DA00000000000000000005 /* KotobaBridgeUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B0DA0000000000000000000C /* KotobaBridge */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B0DA00000000000000000014 /* Build configuration list for PBXNativeTarget "KotobaBridge" */;
+			buildPhases = (
+				B0DA0000000000000000000D /* Sources */,
+				B0DA00000000000000000008 /* Frameworks */,
+				B0DA0000000000000000000E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B0DA00000000000000000006 /* KotobaBridge */,
+			);
+			name = KotobaBridge;
+			packageProductDependencies = (
+				B0DA00000000000000000002 /* KotobaCore */,
+			);
+			productName = KotobaBridge;
+			productReference = B0DA00000000000000000004 /* KotobaBridge.app */;
+			productType = "com.apple.product-type.application";
+		};
+		B0DA0000000000000000000F /* KotobaBridgeUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B0DA00000000000000000016 /* Build configuration list for PBXNativeTarget "KotobaBridgeUITests" */;
+			buildPhases = (
+				B0DA00000000000000000010 /* Sources */,
+				B0DA00000000000000000009 /* Frameworks */,
+				B0DA00000000000000000011 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B0DA00000000000000000012 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B0DA00000000000000000007 /* KotobaBridgeUITests */,
+			);
+			name = KotobaBridgeUITests;
+			productName = KotobaBridgeUITests;
+			productReference = B0DA00000000000000000005 /* KotobaBridgeUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B0DA00000000000000000013 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2720;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					B0DA0000000000000000000C = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					B0DA0000000000000000000F = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = B0DA0000000000000000000C;
+					};
+				};
+			};
+			buildConfigurationList = B0DA00000000000000000015 /* Build configuration list for PBXProject "KotobaBridge" */;
+			developmentRegion = ja;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				ja,
+				en,
+				Base,
+			);
+			mainGroup = B0DA0000000000000000000A;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				B0DA00000000000000000017 /* XCLocalSwiftPackageReference "KotobaCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B0DA0000000000000000000B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B0DA0000000000000000000C /* KotobaBridge */,
+				B0DA0000000000000000000F /* KotobaBridgeUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B0DA0000000000000000000E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B0DA00000000000000000011 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		B0DA0000000000000000000D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B0DA00000000000000000010 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B0DA00000000000000000012 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B0DA0000000000000000000C /* KotobaBridge */;
+			targetProxy = B0DA00000000000000000003 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		B0DA00000000000000000018 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		B0DA00000000000000000019 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		B0DA0000000000000000001A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "ことばブリッジ";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kotobabridge.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		B0DA0000000000000000001B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "ことばブリッジ";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kotobabridge.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		B0DA0000000000000000001C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kotobabridge.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = KotobaBridge;
+			};
+			name = Debug;
+		};
+		B0DA0000000000000000001D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kotobabridge.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = KotobaBridge;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		B0DA00000000000000000015 /* Build configuration list for PBXProject "KotobaBridge" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B0DA00000000000000000018 /* Debug */,
+				B0DA00000000000000000019 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B0DA00000000000000000014 /* Build configuration list for PBXNativeTarget "KotobaBridge" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B0DA0000000000000000001A /* Debug */,
+				B0DA0000000000000000001B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B0DA00000000000000000016 /* Build configuration list for PBXNativeTarget "KotobaBridgeUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B0DA0000000000000000001C /* Debug */,
+				B0DA0000000000000000001D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		B0DA00000000000000000017 /* XCLocalSwiftPackageReference "KotobaCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = KotobaCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B0DA00000000000000000002 /* KotobaCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KotobaCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = B0DA00000000000000000013 /* Project object */;
+}
