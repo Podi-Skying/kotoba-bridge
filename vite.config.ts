@@ -1,0 +1,42 @@
+import { defineConfig } from 'vite'
+import { VitePWA } from 'vite-plugin-pwa'
+
+// Hosting is not decided yet. Set BASE_PATH when the app is served from a
+// sub-path, e.g. BASE_PATH=/kotoba-bridge/ for GitHub Pages. Default is "/".
+const base = process.env.BASE_PATH ?? '/'
+
+export default defineConfig({
+  base,
+  plugins: [
+    VitePWA({
+      registerType: 'autoUpdate',
+      injectRegister: 'auto',
+      includeAssets: ['apple-touch-icon.png', 'favicon.svg'],
+      manifest: {
+        name: 'ことばブリッジ',
+        short_name: 'ことば',
+        description: '日本語で学ぶ中国語の単語カード',
+        lang: 'ja',
+        start_url: base,
+        scope: base,
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#6b4426',
+        theme_color: '#6b4426',
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        // Cache everything the app needs so it works fully offline.
+        globPatterns: ['**/*.{js,css,html,json,png,svg,woff2}'],
+        navigateFallback: 'index.html',
+      },
+    }),
+  ],
+  test: {
+    include: ['tests/unit/**/*.test.ts'],
+  },
+})
