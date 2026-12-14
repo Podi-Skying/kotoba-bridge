@@ -81,7 +81,7 @@ export function slowButton(text: string, id?: string, label = 'ゆっくり聞�
   )
 }
 
-function speakControls(text: string, id: string, label: string) {
+export function speakControls(text: string, id: string, label: string) {
   return h('div', { class: 'speak-row' }, slowButton(text, id), speakButton(text, id, label))
 }
 

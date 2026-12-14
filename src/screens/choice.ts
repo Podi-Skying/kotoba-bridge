@@ -1,3 +1,4 @@
+import { soraSays } from '../ui/sora'
 import type { App } from '../app'
 import { hanzi, wordById } from '../core/content'
 import type { ChoiceQuestion } from '../core/practice'
@@ -40,7 +41,8 @@ export function choiceView(app: App, q: ChoiceQuestion, isPractice: boolean, onN
     if (!zhToJa || !correct) speak(word.simplified, { id: word.id })
     const answerText = zhToJa ? word.ja : hanzi(word, settings.script)
     feedback.replaceChildren(
-      h('div', { class: `verdict ${correct ? 'ok' : 'ng'}`, 'data-testid': 'verdict' }, correct ? '正解！' : `残念… 正解は「${answerText}」`),
+      h('div', { class: `verdict ${correct ? 'ok' : 'ng'}`, 'data-testid': 'verdict', role: 'status' }, correct ? '正解！' : `残念… 正解は「${answerText}」`),
+      soraSays(correct ? 'correct' : 'wrong'),
       button('次へ', () => onNext(correct), { tone: 'blue', 'data-testid': 'next' }),
     )
   }

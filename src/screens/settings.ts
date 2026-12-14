@@ -35,7 +35,7 @@ export async function settingsScreen(app: App): Promise<HTMLElement> {
     ),
   )
 
-  const limitLabel = h('span', {}, `${s.dailyNewLimit}語`)
+  const limitLabel = h('span', { 'aria-live': 'polite', 'data-testid': 'daily-limit' }, `${s.dailyNewLimit}語`)
   const stepper = h(
     'div',
     { class: 'stepper' },
@@ -142,6 +142,12 @@ export async function settingsScreen(app: App): Promise<HTMLElement> {
       h('div', { class: 'row buttons' }, h('button', { class: 'btn blue small', onclick: doExport }, '書き出す'), h('button', { class: 'btn gray small', onclick: () => fileInput.click() }, '復元する')),
       fileInput,
       status,
+    ),
+    h(
+      'section',
+      { class: 'group' },
+      h('h3', {}, '使い方'),
+      h('button', { class: 'btn gray small', 'data-testid': 'settings-welcome', onclick: () => app.go('welcome') }, 'はじめにもどる（そら先生の説明）'),
     ),
     h(
       'section',

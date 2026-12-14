@@ -31,6 +31,14 @@ our own.
   - audio autoplay and voice
   - backup and restore of progress as one JSON file
 
+## そら先生 art and app icon
+
+The welcome tour and the feedback lines show そら先生, the white cat
+teacher. Put the art files in `public/art/` (see `public/art/README.md`
+for the exact names). Until a file exists, the tour shows a paper
+placeholder and the feedback lines show text only. Put the app icon source
+in `public/art/icon-source.png` and run `npm run icons`.
+
 ## Pronunciation audio
 
 The app plays a pre-made clip for each word, word example and grammar

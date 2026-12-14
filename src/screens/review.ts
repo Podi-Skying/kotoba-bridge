@@ -1,3 +1,4 @@
+import { soraSays } from '../ui/sora'
 import type { App } from '../app'
 import { AnswerQueue, makeQuestion } from '../core/practice'
 import type { LearningCard } from '../core/backup'
@@ -47,6 +48,7 @@ export async function reviewScreen(app: App): Promise<HTMLElement> {
         'left',
         { class: 'summary' },
         h('h2', {}, total ? '復習完了！' : '今日の復習はありません'),
+        soraSays(total ? 'reviewDone' : 'reviewEmpty'),
         total ? h('p', { class: 'score' }, `${total}枚中 ${total - missed}枚 正解`) : null,
         missed ? h('p', {}, `間違えた${missed}枚は1つ下のボックスに戻り、明日もう一度出てきます。`) : null,
         button('ホームへ', () => app.go(''), { tone: 'blue', 'data-testid': 'review-finish' }),

@@ -1,3 +1,4 @@
+import { soraSays } from '../ui/sora'
 import type { App } from '../app'
 import { wordById } from '../core/content'
 import { AnswerQueue, makeQuestion, SKILLS, type SkillType } from '../core/practice'
@@ -85,6 +86,7 @@ export async function learnScreen(app: App): Promise<HTMLElement> {
         'left',
         { class: 'summary' },
         h('h2', {}, 'おつかれさま！'),
+        soraSays('learnDone'),
         h('p', {}, `${cardsCreated}枚のカードをボックス1に入れました。`, h('br'), '明日から復習に出てきます。'),
         failed ? h('p', { class: 'warn' }, `${failed}枚はまだ合格していません。次回もう一度出てきます。`) : null,
         button('ホームへ', () => app.go(''), { tone: 'blue', 'data-testid': 'learn-finish' }),

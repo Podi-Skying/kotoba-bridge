@@ -32,7 +32,7 @@ export default defineConfig({
       workbox: {
         // Cache everything the app needs so it works fully offline.
         // mp3: pre-made pronunciation clips in public/audio/zh/.
-        globPatterns: ['**/*.{js,css,html,json,png,svg,woff2,mp3}'],
+        globPatterns: ['**/*.{js,css,html,json,png,svg,woff2,mp3,webp}'],
         navigateFallback: 'index.html',
       },
     }),

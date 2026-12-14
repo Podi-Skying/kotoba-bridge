@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test('live site: assets, manifest, service worker, learn flow, offline', async ({ page, context, request, baseURL }) => {
+  await page.addInitScript(() => localStorage.setItem('kotoba-bridge:onboarded', '1'))
   await page.goto('./')
   await expect(page.getByRole('heading', { name: 'ことばブリッジ' })).toBeVisible()
 

@@ -8,6 +8,7 @@ import { learnScreen } from './screens/learn'
 import { reviewScreen } from './screens/review'
 import { wordDetailScreen, wordsScreen } from './screens/words'
 import { settingsScreen } from './screens/settings'
+import { isOnboarded, welcomeScreen } from './screens/welcome'
 
 const root = document.getElementById('app')!
 
@@ -49,8 +50,12 @@ async function start() {
       case 'settings':
         screen = await settingsScreen(app)
         break
+      case 'welcome':
+        screen = welcomeScreen(app)
+        break
       default:
-        screen = await homeScreen(app)
+        // First visit: そら先生's short tour before the home screen.
+        screen = isOnboarded() ? await homeScreen(app) : welcomeScreen(app)
     }
     if (id !== renderId) return // a newer navigation won
     root.replaceChildren(screen)

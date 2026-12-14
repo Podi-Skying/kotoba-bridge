@@ -8,6 +8,11 @@ const SCREENS = 'docs/screens'
 mkdirSync(SCREENS, { recursive: true })
 const shot = (page: Page, name: string) => page.screenshot({ path: `${SCREENS}/${name}.png` })
 
+// Most tests start past the welcome tour; the tour has its own tests below.
+test.beforeEach(async ({ page }, info) => {
+  if (!info.title.includes('welcome')) await page.addInitScript(() => localStorage.setItem('kotoba-bridge:onboarded', '1'))
+})
+
 test('home shows the core controls', async ({ page }) => {
   await page.goto('./')
   await expect(page.getByRole('heading', { name: 'ことばブリッジ' })).toBeVisible()
@@ -150,7 +155,10 @@ test.describe('pronunciation clips', () => {
     )
     const played = () => page.evaluate(() => (window as unknown as { played: string[] }).played.slice())
     await page.goto('./#/word/L05-W01')
+    // Let the autoplay (150 ms after opening) happen first so it cannot land after the taps.
+    await expect.poll(async () => (await played()).length).toBeGreaterThan(0)
     const card = page.getByTestId('pair-card')
+    await card.getByTestId('speak-slow').click()
     await card.getByTestId('speak').click()
     await expect.poll(async () => (await played()).at(-1)).toMatch(/\/audio\/zh\/L05-W01\.mp3$/)
     await card.getByTestId('speak-slow').click()
@@ -167,4 +175,60 @@ test.describe('pronunciation clips', () => {
     await expect(page.getByTestId('voice-tip')).toContainText('読み上げコンテンツ')
     await expect(page.getByTestId('voice-tip')).toContainText('プレミアム')
   })
+})
+
+test('welcome tour: first visit, 5 pages, shown once, reopened from settings', async ({ page }) => {
+  await page.goto('./')
+  for (let i = 1; i <= 5; i++) {
+    await expect(page.getByTestId(`welcome-page-${i}`)).toBeVisible()
+    await expect(page.getByTestId(`welcome-page-${i}`).locator('.sora')).toBeVisible()
+    await shot(page, `welcome-${i}`)
+    if (i < 5) await page.getByTestId('welcome-next').click()
+  }
+  await page.getByTestId('welcome-back').click()
+  await expect(page.getByTestId('welcome-page-4')).toBeVisible()
+  await page.getByTestId('welcome-next').click()
+  await page.getByTestId('welcome-start').click()
+  await expect(page.getByRole('heading', { name: 'ことばブリッジ' })).toBeVisible()
+
+  // Shown once: a reload goes straight home.
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'ことばブリッジ' })).toBeVisible()
+
+  // Reopened from settings.
+  await page.getByTestId('home-settings').click()
+  await page.getByTestId('settings-welcome').click()
+  await expect(page.getByTestId('welcome-page-1')).toBeVisible()
+  await page.getByTestId('welcome-skip').click()
+  await expect(page.getByTestId('due-count')).toBeVisible()
+})
+
+test('welcome tour: skip marks it seen', async ({ page }) => {
+  await page.goto('./')
+  await page.getByTestId('welcome-skip').click()
+  await page.reload()
+  await expect(page.getByTestId('due-count')).toBeVisible()
+})
+
+test('tap targets are at least 44 px on the main screens', async ({ page }) => {
+  await page.goto('./?demo=1')
+  for (const route of ['', '#/learn', '#/words', '#/word/L05-W01', '#/settings', '#/review']) {
+    await page.goto(`./${route}`)
+    await expect(page.locator('main')).toBeVisible()
+    const small = await page.evaluate(() =>
+      [...document.querySelectorAll('button, select, input:not([hidden]), [role=button]')]
+        .map((el) => ({ el, b: el.getBoundingClientRect() }))
+        .filter(({ el, b }) => b.width > 0 && (b.width < 44 || b.height < 44) && !el.closest('label'))
+        .map(({ el, b }) => `${el.className || el.tagName} ${Math.round(b.width)}x${Math.round(b.height)}`),
+    )
+    expect(small, `route "${route}"`).toEqual([])
+  }
+})
+
+test('そら先生 speaks after an answer', async ({ page }) => {
+  await page.goto('./?demo=1')
+  await page.getByTestId('home-review').click()
+  await page.getByTestId(`option-${await correctId(page)}`).click()
+  await expect(page.getByTestId('sora-says')).toBeVisible()
+  await shot(page, '8-feedback-sora')
 })
