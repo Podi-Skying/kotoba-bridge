@@ -3,39 +3,38 @@ import { hanzi } from '../core/content'
 import { boxDistribution } from '../core/practice'
 import { homeStats } from '../store'
 import { h, icons, svg } from '../ui/dom'
-import { paperCard } from '../ui/components'
+import { button, paperCard, topBar } from '../ui/components'
+import { soraImage } from '../ui/sora'
 
 export async function homeScreen(app: App): Promise<HTMLElement> {
   const { lesson, settings } = app
   const stats = await homeStats(lesson, settings)
   const counts = boxDistribution(stats.boxes.map((c) => c.box))
   const top = Math.max(1, ...counts)
+  const bar = topBar({ title: 'ことばブリッジ', onSettings: () => app.go('settings') })
 
   return h(
     'main',
     { class: 'screen home' },
-    h(
-      'header',
-      { class: 'home-head' },
-      h('span', { class: 'round spacer' }),
-      h('div', {}, h('h1', {}, 'ことばブリッジ'), h('p', { class: 'lesson-title' }, `第${lesson.lesson}課　${hanzi(lesson.title, settings.script)}`)),
-      h('button', { class: 'round', 'aria-label': '設定', 'data-testid': 'home-settings', onclick: () => app.go('settings') }, svg(icons.gear)),
-    ),
+    bar.el,
+    h('p', { class: 'lesson-title' }, `第${lesson.lesson}課　${hanzi(lesson.title, settings.script)}`),
     paperCard(
       'left',
       { class: 'due-card' },
       h('div', { class: 'due-label' }, '今日の復習'),
-      h('div', { class: 'due-count', 'data-testid': 'due-count' }, String(stats.due)),
-      h('div', { class: 'due-unit' }, '枚'),
-      h(
-        'button',
-        { class: `btn ${stats.due ? 'red' : 'gray'}`, disabled: stats.due === 0, 'data-testid': 'home-review', onclick: () => app.go('review') },
-        '復習する',
-      ),
+      stats.due
+        ? h('div', { class: 'due-num' }, h('span', { class: 'due-count', 'data-testid': 'due-count' }, String(stats.due)), h('span', { class: 'due-unit' }, '枚'))
+        : h(
+            'div',
+            { class: 'due-empty' },
+            soraImage('sleep', { withPlaceholder: false, size: 'md' }),
+            h('div', {}, h('span', { class: 'due-count', 'data-testid': 'due-count', 'aria-label': '0枚' }, '0'), h('p', {}, '今日の復習は ありません。')),
+          ),
+      button('復習する', () => app.go('review'), { tone: 'primary', disabled: stats.due === 0, 'data-testid': 'home-review' }),
     ),
     h(
       'button',
-      { class: `btn two-line ${stats.newIds.length ? 'blue' : 'gray'}`, disabled: stats.newIds.length === 0, 'data-testid': 'home-learn', onclick: () => app.go('learn') },
+      { class: 'btn blue two-line', disabled: stats.newIds.length === 0, 'data-testid': 'home-learn', onclick: () => app.go('learn') },
       h('span', {}, stats.newIds.length ? `新しい単語（${stats.newIds.length}語）` : '今日の新しい単語は終わりました'),
       h('small', {}, `今日 ${stats.introducedToday}/${settings.dailyNewLimit} ・ 学習済み ${stats.learnedWords}/${lesson.words.length}`),
     ),
@@ -61,6 +60,6 @@ export async function homeScreen(app: App): Promise<HTMLElement> {
         ),
       ),
     ),
-    h('button', { class: 'btn paper-btn', 'data-testid': 'home-words', onclick: () => app.go('words') }, svg(icons.list), '単語リスト・文法'),
+    h('button', { class: 'btn secondary', 'data-testid': 'home-words', onclick: () => app.go('words') }, svg(icons.book), '単語リスト・文法'),
   )
 }

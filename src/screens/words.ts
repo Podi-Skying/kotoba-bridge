@@ -11,7 +11,7 @@ export function wordsScreen(app: App): HTMLElement {
   return h(
     'main',
     { class: 'screen words' },
-    topBar('単語リスト', () => app.go(''), 'back'),
+    topBar({ title: '単語リスト', back: { label: 'ホーム', onClick: () => app.go('') }, onSettings: () => app.go('settings') }).el,
     h('h2', { class: 'section-title' }, `単語（${lesson.words.length}語）`),
     h(
       'div',
@@ -52,7 +52,7 @@ export function wordDetailScreen(app: App, id: string): HTMLElement {
   return h(
     'main',
     { class: 'screen word' },
-    topBar('', () => app.go('words'), 'back'),
+    topBar({ title: hanzi(word, app.settings.script), back: { label: '単語リスト', onClick: () => app.go('words') }, onSettings: () => app.go('settings') }).el,
     h('section', { class: 'intro' }, pairCard(word, app.settings.script), word.example ? exampleSlip(word.example, app.settings.script, word.id) : null),
   )
 }

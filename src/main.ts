@@ -7,7 +7,9 @@ import { homeScreen } from './screens/home'
 import { learnScreen } from './screens/learn'
 import { reviewScreen } from './screens/review'
 import { wordDetailScreen, wordsScreen } from './screens/words'
-import { settingsScreen } from './screens/settings'
+import { settingsScreen, voiceScreen } from './screens/settings'
+import { setSoundsEnabled } from './ui/sound'
+import { enterFrom } from './ui/motion'
 import { isOnboarded, welcomeScreen } from './screens/welcome'
 
 const root = document.getElementById('app')!
@@ -26,10 +28,15 @@ async function start() {
     },
   }
   setPreferredVoice(app.settings.voiceURI)
+  setSoundsEnabled(app.settings.sounds)
+  // iOS Safari shows :active press states only when a touch listener exists.
+  document.addEventListener('touchstart', () => {}, { passive: true })
   await loadAudioManifest()
   void requestPersistence()
 
   let renderId = 0
+  let lastDepth = -1
+  const depth = (route: string, arg?: string) => (route === '' ? 0 : arg ? 2 : 1)
   async function render() {
     const id = ++renderId
     const [route, arg] = location.hash.replace(/^#\/?/, '').split('/')
@@ -48,7 +55,7 @@ async function start() {
         screen = wordDetailScreen(app, arg)
         break
       case 'settings':
-        screen = await settingsScreen(app)
+        screen = arg === 'voice' ? voiceScreen(app) : await settingsScreen(app)
         break
       case 'welcome':
         screen = welcomeScreen(app)
@@ -60,6 +67,10 @@ async function start() {
     if (id !== renderId) return // a newer navigation won
     root.replaceChildren(screen)
     window.scrollTo(0, 0)
+    // Deeper screens come in from the right and go back out to the right.
+    const d = depth(route, arg)
+    if (lastDepth >= 0 && d !== lastDepth) enterFrom(screen, d > lastDepth ? 1 : -1)
+    lastDepth = d
   }
 
   window.addEventListener('hashchange', () => void render())

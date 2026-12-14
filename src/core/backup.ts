@@ -30,6 +30,8 @@ export interface Settings {
   audioAutoplay: boolean
   /** speechSynthesis voice URI, or '' for the default zh-CN voice. */
   voiceURI: string
+  /** Short, quiet sounds for right and wrong answers. */
+  sounds: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -37,6 +39,7 @@ export const DEFAULT_SETTINGS: Settings = {
   dailyNewLimit: 5,
   audioAutoplay: true,
   voiceURI: '',
+  sounds: true,
 }
 
 export const BACKUP_FORMAT = 'kotoba-bridge-backup'
@@ -92,6 +95,7 @@ export function parseBackup(text: string): Backup {
     dailyNewLimit: Math.min(Math.max(Math.trunc(Number(s.dailyNewLimit)) || 5, 1), 20),
     audioAutoplay: s.audioAutoplay !== false,
     voiceURI: typeof s.voiceURI === 'string' ? s.voiceURI : '',
+    sounds: s.sounds !== false,
   }
   return {
     format: BACKUP_FORMAT,

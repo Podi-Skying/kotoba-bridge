@@ -5,6 +5,8 @@ import type { ChoiceQuestion } from '../core/practice'
 import { h } from '../ui/dom'
 import { arrowStrip, button, chineseFace, directionBadge, japaneseFace, paperCard } from '../ui/components'
 import { speak } from '../ui/speech'
+import { playCorrect, playWrong } from '../ui/sound'
+import { reducedMotion } from '../ui/motion'
 
 /**
  * One multiple-choice question in the paper-pair look.
@@ -40,11 +42,23 @@ export function choiceView(app: App, q: ChoiceQuestion, isPractice: boolean, onN
     ;(zhToJa ? right : left).classList.add(correct ? 'ok' : 'ng')
     if (!zhToJa || !correct) speak(word.simplified, { id: word.id })
     const answerText = zhToJa ? word.ja : hanzi(word, settings.script)
+    // Sound, colour and そら先生 arrive on the same frame.
+    if (correct) playCorrect()
+    else playWrong()
+    feedback.className = `feedback ${correct ? 'ok' : 'ng'}`
     feedback.replaceChildren(
-      h('div', { class: `verdict ${correct ? 'ok' : 'ng'}`, 'data-testid': 'verdict', role: 'status' }, correct ? '正解！' : `残念… 正解は「${answerText}」`),
-      soraSays(correct ? 'correct' : 'wrong'),
+      soraSays(
+        correct ? 'correct' : 'wrong',
+        undefined,
+        h('div', { class: `verdict ${correct ? 'ok' : 'ng'}`, 'data-testid': 'verdict' }, correct ? '正解！' : `残念… 正解は「${answerText}」`),
+      ),
       button('次へ', () => onNext(correct), { tone: 'blue', 'data-testid': 'next' }),
     )
+    // Bring the 次へ button into view only when it is below the fold.
+    requestAnimationFrame(() => {
+      const r = feedback.getBoundingClientRect()
+      if (feedback.isConnected && r.bottom > innerHeight) window.scrollBy({ top: r.bottom - innerHeight + 24, behavior: reducedMotion() ? 'auto' : 'smooth' })
+    })
   }
 
   const options = q.options.map((id) => {

@@ -1,0 +1,95 @@
+/*
+ * Design tokens for ことばブリッジ: paper cards on a wooden desk, with
+ * そら先生's colours. Every colour, radius, space, shadow and type size in
+ * style.css comes from here.
+ */
+:root {
+  /* Paper and ink */
+  --paper: #fdfaf1;
+  --paper-2: #f6f0e3; /* pressed rows, wells */
+  --paper-edge: rgba(90, 60, 30, 0.12); /* hairline between rows */
+  --rule: rgba(120, 160, 205, 0.26); /* faint ruled lines */
+  --ink: #2b2621;
+  --ink-2: #5e544a; /* secondary text, ≥ 4.5:1 on paper */
+  --ink-3: #847769; /* tertiary, icons */
+
+  /* Wooden desk */
+  --wood-light: #9e6b45;
+  --wood: #835632;
+  --wood-dark: #6b4426;
+  --wood-deep: #4a2e18;
+  --on-wood: #fffaf2;
+  --on-wood-2: rgba(255, 250, 242, 0.86);
+
+  /* The method's direction colours: red → 中国語→日本語, blue ← 日本語→中国語 */
+  --red: #d42a2a;
+  --red-press: #b71f1f;
+  --red-tint: rgba(212, 42, 42, 0.11);
+  --blue: #1f66e0;
+  --blue-press: #1752bb;
+  --blue-tint: rgba(31, 102, 224, 0.11);
+
+  /* そら先生 */
+  --sora-white: #fffaf2;
+  --sora-cream: #f0b56e; /* cream orange: ears, forehead, tail */
+  --sora-eye: #8ea4ba; /* blue grey */
+  --sora-pink: #f2a7a2;
+  --bell: #d4a017; /* gold bell */
+  --bell-tint: rgba(212, 160, 23, 0.16);
+
+  /* States, in そら's soft tones (never bright flashes) */
+  --success: #2f8a4f;
+  --success-tint: #e8f3ea;
+  --error: #c4413a;
+  --error-tint: #fbeceb;
+  --green-tint: rgba(47, 138, 79, 0.12);
+  --focus: #2f7cf6;
+
+  /* Radius */
+  --r-paper: 4px; /* cut paper cards */
+  --r-sm: 8px;
+  --r-md: 12px; /* buttons, list groups */
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --r-pill: 999px;
+
+  /* Spacing (rem, so it grows with the iPhone text size) */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.25rem;
+  --s-6: 1.5rem;
+  --s-8: 2rem;
+  --tap: 44px; /* minimum target */
+
+  /* Depth: paper lying on wood */
+  --shadow-paper: 0 1px 1px rgba(40, 20, 5, 0.22), 0 3px 8px rgba(40, 20, 5, 0.26);
+  --shadow-lift: 0 6px 14px rgba(40, 20, 5, 0.32), 0 16px 32px rgba(40, 20, 5, 0.22);
+  --shadow-btn: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 2px 4px rgba(40, 20, 5, 0.3);
+
+  /* Materials */
+  --bar-material: rgba(74, 46, 24, 0.62);
+  --bar-blur: blur(18px) saturate(160%);
+
+  /* Type: system fonts for UI, Mincho / Song for the characters being learnt */
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'PingFang SC', 'PingFang TC', system-ui, sans-serif;
+  --font-hanzi: 'Hiragino Mincho ProN', 'Songti SC', 'Songti TC', 'Noto Serif CJK SC', serif;
+  /* iOS text styles at the default size (body = 17 pt); 1rem = body */
+  --t-caption: 0.7647rem; /* 13 */
+  --t-footnote: 0.8235rem; /* 14 */
+  --t-subhead: 0.8824rem; /* 15 */
+  --t-body: 1rem; /* 17 */
+  --t-title3: 1.1765rem; /* 20 */
+  --t-title2: 1.2941rem; /* 22 */
+  --t-title1: 1.6471rem; /* 28 */
+  --t-large: 2rem; /* 34 */
+
+  /* Motion */
+  --press-scale: 0.97;
+  --press-in: 90ms;
+  --press-out: 220ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  color-scheme: light;
+}

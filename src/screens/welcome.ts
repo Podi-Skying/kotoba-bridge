@@ -2,7 +2,8 @@ import type { App } from '../app'
 import { wordById } from '../core/content'
 import { ONBOARDED_KEY, type SoraPose } from '../core/sora'
 import { h, icons, svg, type Child } from '../ui/dom'
-import { button, pairCard, speakControls } from '../ui/components'
+import { button, pairCard, speakControls, topBar } from '../ui/components'
+import { enterFrom, horizontalPager, spring } from '../ui/motion'
 import { soraImage } from '../ui/sora'
 
 export function markOnboarded() {
@@ -76,7 +77,7 @@ const PAGES: Page[] = [
           'ul',
           { class: 'legend' },
           h('li', {}, h('span', { class: 'chip blue' }, svg(icons.speaker)), h('span', {}, 'ふつうの速さで 聞く')),
-          h('li', {}, h('span', { class: 'chip green', 'aria-hidden': 'true' }, '🐢'), h('span', {}, 'ゆっくり 聞く')),
+          h('li', {}, h('span', { class: 'chip green' }, svg(icons.turtle)), h('span', {}, 'ゆっくり 聞く')),
         ),
         h('p', { class: 'soft' }, '声は「設定」→「声」で 変えられます。マナーモードだと 音が出ないことがあります。'),
       ]
@@ -98,74 +99,73 @@ const PAGES: Page[] = [
 
 export function welcomeScreen(app: App): HTMLElement {
   let index = 0
+  let offset = 0
   const stage = h('div', { class: 'welcome-stage', 'aria-live': 'polite' })
-  const dots = h('div', { class: 'dots', role: 'tablist', 'aria-label': 'ページ' })
+  const dots = h('div', { class: 'dots', 'aria-hidden': 'true' })
   const nav = h('div', { class: 'welcome-nav' })
+  const pageLabel = h('p', { class: 'visually-hidden' })
 
   function finish() {
     markOnboarded()
     app.go('')
   }
 
-  function render() {
+  const card = () => stage.firstElementChild as HTMLElement | null
+  const apply = (dx: number) => {
+    offset = dx
+    const c = card()
+    if (c) c.style.transform = dx ? `translate3d(${dx}px,0,0) rotate(${dx / 60}deg)` : ''
+  }
+
+  function render(dir: 1 | -1 | 0 = 0, velocity = 0) {
     const page = PAGES[index]
     const last = index === PAGES.length - 1
-    stage.replaceChildren(
-      h(
-        'section',
-        { class: 'paper welcome-card', 'data-testid': `welcome-page-${index + 1}` },
-        soraImage(page.pose),
-        h('h2', {}, page.title),
-        ...page.body(app),
-      ),
+    offset = 0
+    const el = h(
+      'section',
+      { class: 'paper welcome-card', 'data-testid': `welcome-page-${index + 1}` },
+      soraImage(page.pose),
+      h('h2', {}, page.title),
+      ...page.body(app),
     )
-    dots.replaceChildren(
-      ...PAGES.map((_, i) =>
-        h('span', { class: `dot ${i === index ? 'on' : ''}`, role: 'tab', 'aria-selected': String(i === index), 'aria-label': `${i + 1} / ${PAGES.length}` }),
-      ),
-    )
+    stage.replaceChildren(el)
+    if (dir) enterFrom(el, dir, velocity)
+    dots.replaceChildren(...PAGES.map((_, i) => h('span', { class: `dot ${i === index ? 'on' : ''}` })))
+    pageLabel.textContent = `${index + 1} / ${PAGES.length}`
     nav.replaceChildren(
-      index > 0 ? button('もどる', () => go(-1), { tone: 'gray', 'data-testid': 'welcome-back' }) : h('span', {}),
+      index > 0 ? button('もどる', () => go(-1), { tone: 'secondary', 'data-testid': 'welcome-back' }) : h('span', {}),
       last
-        ? button('はじめる', finish, { tone: 'red', 'data-testid': 'welcome-start' })
-        : button('つぎへ', () => go(1), { tone: 'red', 'data-testid': 'welcome-next' }),
+        ? button('はじめる', finish, { tone: 'primary', 'data-testid': 'welcome-start' })
+        : button('つぎへ', () => go(1), { tone: 'primary', 'data-testid': 'welcome-next' }),
     )
     window.scrollTo(0, 0)
   }
 
-  function go(d: number) {
+  function go(d: 1 | -1, velocity = 0) {
     const next = Math.min(PAGES.length - 1, Math.max(0, index + d))
     if (next === index) return
     index = next
-    render()
+    render(d, velocity)
   }
 
-  // Swipe left / right between pages.
-  let startX = 0
-  let startY = 0
-  stage.addEventListener('touchstart', (e) => {
-    startX = e.touches[0].clientX
-    startY = e.touches[0].clientY
-  }, { passive: true })
-  stage.addEventListener('touchend', (e) => {
-    const dx = e.changedTouches[0].clientX - startX
-    const dy = e.changedTouches[0].clientY - startY
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1)
+  // Drag the card 1:1; a flick or a half-width drag turns the page.
+  horizontalPager(stage, {
+    canGo: (d) => (d === 1 ? index < PAGES.length - 1 : index > 0),
+    apply,
+    onCommit: (d, v) => {
+      spring(offset, -d * stage.getBoundingClientRect().width, {
+        velocity: v,
+        response: 0.28,
+        onUpdate: apply,
+        onComplete: () => go(d, v),
+      })
+    },
   })
 
   render()
-  return h(
-    'main',
-    { class: 'screen welcome' },
-    h(
-      'header',
-      { class: 'topbar' },
-      h('span', { class: 'round spacer' }),
-      h('div', { class: 'topbar-title' }, 'はじめに'),
-      h('button', { class: 'skip', 'data-testid': 'welcome-skip', onclick: finish }, 'スキップ'),
-    ),
-    stage,
-    dots,
-    nav,
-  )
+  const bar = topBar({
+    title: 'はじめに',
+    trailing: h('button', { class: 'btn plain nav-text', 'data-testid': 'welcome-skip', onclick: finish }, 'スキップ'),
+  })
+  return h('main', { class: 'screen welcome' }, bar.el, stage, dots, pageLabel, nav)
 }

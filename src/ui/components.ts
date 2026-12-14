@@ -52,7 +52,7 @@ export function speakButton(text: string, id?: string, label = '発音を聞く'
   return h(
     'button',
     {
-      class: 'speak',
+      class: 'icon-btn tinted blue speak',
       'aria-label': label,
       'data-testid': 'speak',
       onclick: (e: Event) => {
@@ -69,7 +69,7 @@ export function slowButton(text: string, id?: string, label = 'ゆっくり聞�
   return h(
     'button',
     {
-      class: 'speak slow',
+      class: 'icon-btn tinted green speak slow',
       'aria-label': label,
       'data-testid': 'speak-slow',
       onclick: (e: Event) => {
@@ -77,7 +77,7 @@ export function slowButton(text: string, id?: string, label = 'ゆっくり聞�
         speak(text, { id, slow: true })
       },
     },
-    h('span', { 'aria-hidden': 'true' }, '🐢'),
+    svg(icons.turtle),
   )
 }
 
@@ -112,16 +112,162 @@ export function exampleSlip(ex: Example, script: Script, wordId: string) {
   )
 }
 
-export function topBar(title: string, onClose: () => void, closeIcon: 'close' | 'back' = 'close') {
+// ------------------------------------------------------------ navigation bar
+
+export interface TopBarOptions {
+  title?: string
+  /** Top-left: chevron + where it goes, e.g. 「ホーム」. */
+  back?: { label: string; onClick: () => void }
+  /** Top-right gear to 設定, the same place on every screen. */
+  onSettings?: () => void
+  /** Replaces the gear (e.g. スキップ on the tour). */
+  trailing?: Node
+}
+
+export interface TopBar {
+  el: HTMLElement
+  setTitle(title: string): void
+  /** Lesson / review progress, e.g. 3 of 10. */
+  setProgress(done: number, total: number): void
+}
+
+export function topBar(opts: TopBarOptions): TopBar {
+  const title = h('div', { class: 'nav-title', role: 'heading', 'aria-level': '1' }, opts.title ?? '')
+  const fill = h('span', { class: 'progress-fill' })
+  const progress = h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': '0', hidden: true }, fill)
+  const leading = opts.back
+    ? h(
+        'button',
+        { class: 'nav-back', 'data-testid': 'close', 'aria-label': `${opts.back.label}にもどる`, onclick: opts.back.onClick },
+        svg(icons.back),
+        h('span', {}, opts.back.label),
+      )
+    : h('span', { class: 'nav-spacer' })
+  const trailing =
+    opts.trailing ??
+    (opts.onSettings
+      ? h('button', { class: 'icon-btn plain nav-gear', 'aria-label': '設定', 'data-testid': 'settings', onclick: opts.onSettings }, svg(icons.gear))
+      : h('span', { class: 'nav-spacer' }))
+  const el = h('header', { class: 'navbar' }, h('div', { class: 'nav-row' }, leading, title, trailing), progress)
+  return {
+    el,
+    setTitle(t) {
+      title.textContent = t
+    },
+    setProgress(done, total) {
+      progress.hidden = total <= 0
+      progress.setAttribute('aria-valuemax', String(total))
+      progress.setAttribute('aria-valuenow', String(done))
+      progress.setAttribute('aria-label', `${done} / ${total}`)
+      fill.style.transform = `scaleX(${total ? Math.min(1, done / total) : 0})`
+    },
+  }
+}
+
+// ------------------------------------------------------------ buttons
+
+export type ButtonTone = 'primary' | 'blue' | 'secondary' | 'plain' | 'destructive'
+
+/** Text button. primary = filled red, blue = filled blue, secondary = paper, plain = text only. */
+export function button(label: string | Node, onclick: () => void, attrs: Record<string, unknown> = {}) {
+  const tone = (attrs.tone as ButtonTone | undefined) ?? 'primary'
+  return h('button', { ...attrs, tone: undefined, class: `btn ${tone} ${String(attrs.class ?? '')}`.trim(), onclick }, label)
+}
+
+// ------------------------------------------------------------ grouped list (settings)
+
+export function listSection(header: string | null, rows: Child[], footer?: Child) {
   return h(
-    'header',
-    { class: 'topbar' },
-    h('button', { class: 'round', 'aria-label': closeIcon === 'close' ? '閉じる' : '戻る', 'data-testid': 'close', onclick: onClose }, svg(icons[closeIcon])),
-    h('div', { class: 'topbar-title' }, title),
-    h('span', { class: 'round spacer' }),
+    'section',
+    { class: 'list-section' },
+    header ? h('h2', { class: 'list-header' }, header) : null,
+    h('div', { class: 'list' }, rows),
+    footer ? h('div', { class: 'list-footer' }, footer) : null,
   )
 }
 
-export function button(label: string | Node, onclick: () => void, attrs: Record<string, unknown> = {}) {
-  return h('button', { class: `btn ${attrs.tone ?? 'red'}`, onclick, ...attrs, tone: undefined }, label)
+/** One row: label on the left, an accessory (value, control, chevron) on the right. */
+export function listRow(label: Child, accessory?: Child, attrs: Record<string, unknown> = {}) {
+  const tappable = typeof attrs.onclick === 'function'
+  return h(
+    tappable ? 'button' : 'div',
+    { ...attrs, class: `list-row ${tappable ? 'tappable' : ''} ${String(attrs.class ?? '')}`.trim() },
+    h('span', { class: 'list-label' }, label),
+    accessory ? h('span', { class: 'list-accessory' }, accessory) : null,
+  )
+}
+
+export function chevron() {
+  return h('span', { class: 'list-chevron', 'aria-hidden': 'true' }, svg(icons.chevron))
+}
+
+export function rowIcon(name: keyof typeof icons, tone: 'red' | 'blue' | 'green' | 'wood' | 'gold') {
+  return h('span', { class: `row-icon ${tone}` }, svg(icons[name]))
+}
+
+/** iOS switch. */
+export function toggle(label: string, on: boolean, onChange: (on: boolean) => void, testId?: string) {
+  const el = h('button', { class: 'switch', role: 'switch', 'aria-checked': String(on), 'aria-label': label, 'data-testid': testId }, h('span', { class: 'knob' }))
+  el.addEventListener('click', () => {
+    on = !on
+    el.setAttribute('aria-checked', String(on))
+    onChange(on)
+  })
+  return el
+}
+
+export function segmented<T extends string>(label: string, options: { value: T; label: string; testId?: string }[], value: T, onChange: (v: T) => void) {
+  const group = h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': label })
+  group.style.setProperty('--count', String(options.length))
+  const thumb = h('span', { class: 'seg-thumb', 'aria-hidden': 'true' })
+  const buttons = options.map((o) =>
+    h(
+      'button',
+      {
+        role: 'radio',
+        'data-testid': o.testId,
+        onclick: () => {
+          if (o.value === value) return
+          value = o.value
+          sync()
+          onChange(o.value)
+        },
+      },
+      o.label,
+    ),
+  )
+  function sync() {
+    const i = options.findIndex((o) => o.value === value)
+    thumb.style.transform = `translateX(${i * 100}%)`
+    buttons.forEach((b, k) => {
+      b.setAttribute('aria-checked', String(k === i))
+      b.classList.toggle('on', k === i)
+    })
+  }
+  group.append(thumb, ...buttons)
+  sync()
+  return group
+}
+
+export function stepper(label: string, value: number, min: number, max: number, format: (n: number) => string, onChange: (n: number) => void) {
+  const out = h('span', { class: 'stepper-value', 'aria-live': 'polite', 'data-testid': 'daily-limit' }, format(value))
+  const minus = h('button', { class: 'stepper-btn', 'aria-label': `${label}を減らす` }, '−')
+  const plus = h('button', { class: 'stepper-btn', 'aria-label': `${label}を増やす` }, '＋')
+  const sync = () => {
+    out.textContent = format(value)
+    minus.disabled = value <= min
+    plus.disabled = value >= max
+  }
+  minus.addEventListener('click', () => {
+    value = Math.max(min, value - 1)
+    sync()
+    onChange(value)
+  })
+  plus.addEventListener('click', () => {
+    value = Math.min(max, value + 1)
+    sync()
+    onChange(value)
+  })
+  sync()
+  return h('span', { class: 'stepper' }, out, h('span', { class: 'stepper-buttons' }, minus, h('span', { class: 'stepper-sep' }), plus))
 }
