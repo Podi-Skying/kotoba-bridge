@@ -94,7 +94,7 @@ export async function settingsScreen(app: App): Promise<HTMLElement> {
     const blob = new Blob([JSON.stringify(backup, null, 1)], { type: 'application/json' })
     const name = `kotoba-bridge-${backup.exportedAt.slice(0, 10)}.json`
     const file = new File([blob], name, { type: 'application/json' })
-    // On iPhone the share sheet lets Aya save the file to Files or iCloud Drive.
+    // On iPhone the share sheet lets the learner save the file to Files or iCloud Drive.
     if (navigator.canShare?.({ files: [file] })) {
       try {
         await navigator.share({ files: [file], title: 'ことばブリッジ バックアップ' })

@@ -70,18 +70,34 @@ The base path is configurable. Set `BASE_PATH` when the app lives under a sub-pa
 BASE_PATH=/kotoba-bridge/ npm run build
 ```
 
-- **GitHub Pages**: needs a public repository on a free plan. Use `BASE_PATH=/<repo-name>/`.
+- **GitHub Pages** (chosen): `.github/workflows/pages.yml` runs the tests, builds with `BASE_PATH=/kotoba-bridge/` and deploys on every push to `main`. It needs a public repository on a free plan, and Pages source set to GitHub Actions.
 - **Cloudflare Pages / Netlify**: work with a private repository. Build command `npm run build`, output folder `dist`. Leave `BASE_PATH` unset.
 
-Hosting is not set up yet.
+Check the sub-path build locally with `BASE_PATH=/kotoba-bridge/ npm run test:e2e`.
 
 ## Install on iPhone
 
-Open the site in Safari, tap Share, then **ホーム画面に追加** (Add to Home Screen).
+Live site (after GitHub Pages is enabled): https://podi-skying.github.io/kotoba-bridge/
 
-Progress is stored in that web app's IndexedDB. Deleting the Home Screen icon
-or clearing Safari website data erases it, so export a backup from 設定
-from time to time.
+### 日本語
+
+1. iPhone の **Safari** で上のアドレスを開きます（Chrome などではなく Safari）。
+2. 画面下の **共有ボタン**（四角から上向き矢印）をタップします。
+3. **「ホーム画面に追加」** をタップします。見つからないときは、メニューを下にスクロールしてください。
+4. 名前が「ことば」になっていることを確認して、右上の **「追加」** をタップします。
+5. これからはホーム画面の「ことば」アイコンから開きます。一度開けば、インターネットがなくても使えます。
+
+注意：ホーム画面のアイコンを削除したり、Safari のWebサイトデータを消去したりすると、学習の記録も消えます。ときどき 設定 →「書き出す」でバックアップしてください。
+
+### 繁體中文
+
+1. 在 iPhone 上用 **Safari** 打開上面的網址（不要用 Chrome 等其他瀏覽器）。
+2. 點畫面下方的 **分享按鈕**（方框加向上箭頭）。
+3. 點 **「加入主畫面」**。如果沒看到，把選單往下滑。
+4. 確認名稱是「ことば」，點右上角的 **「新增」**。
+5. 之後從主畫面的「ことば」圖示打開。打開過一次後，沒有網路也能用。
+
+注意：刪除主畫面圖示，或清除 Safari 網站資料，學習紀錄也會一起消失。請不時到 設定 →「書き出す」備份一次。
 
 ## Layout
 
