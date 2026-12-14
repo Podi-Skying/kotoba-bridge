@@ -1,0 +1,130 @@
+import { expect, test, type Page } from '@playwright/test'
+import { mkdirSync } from 'node:fs'
+
+// Smoke tests on iPhone 15 emulation (WebKit). Each test gets a fresh
+// browser context, so IndexedDB starts empty unless ?demo seeds it.
+
+const SCREENS = 'docs/screens'
+mkdirSync(SCREENS, { recursive: true })
+const shot = (page: Page, name: string) => page.screenshot({ path: `${SCREENS}/${name}.png` })
+
+test('home shows the core controls', async ({ page }) => {
+  await page.goto('./')
+  await expect(page.getByRole('heading', { name: 'ことばブリッジ' })).toBeVisible()
+  await expect(page.getByTestId('due-count')).toHaveText('0')
+  await expect(page.getByTestId('home-review')).toBeDisabled()
+  await expect(page.getByTestId('home-learn')).toContainText('新しい単語（5語）')
+  await expect(page.getByTestId('home-words')).toBeVisible()
+})
+
+test('new-word flow: pairs, matching, two-way test, cards created', async ({ page }) => {
+  await page.goto('./')
+  await page.getByTestId('home-learn').click()
+  await expect(page.getByTestId('pair-card')).toBeVisible()
+  for (let i = 0; i < 5; i++) await page.getByTestId('learn-next').click()
+
+  await expect(page.getByTestId('matching-title')).toBeVisible()
+  // A wrong pair does not match.
+  await page.getByTestId('tile-chinese-L05-W01').click()
+  await page.getByTestId('tile-japanese-L05-W02').click()
+  await expect(page.getByTestId('tile-chinese-L05-W01')).not.toHaveClass(/matched/)
+  for (let n = 1; n <= 5; n++) {
+    const id = `L05-W0${n}`
+    await page.getByTestId(`tile-chinese-${id}`).click()
+    await page.getByTestId(`tile-japanese-${id}`).click()
+  }
+  await page.getByTestId('matching-done').click()
+
+  // Answer every question correctly: 5 words x 2 directions.
+  for (let i = 0; i < 10; i++) {
+    await expect(page.getByTestId('test-direction')).toBeVisible()
+    await expect(page.locator('[data-testid^="option-"]')).toHaveCount(4)
+    await page.getByTestId(`option-${await correctId(page)}`).click()
+    await expect(page.getByTestId('verdict')).toBeVisible()
+    await page.getByTestId('next').click()
+  }
+  await expect(page.getByTestId('learn-finish')).toBeVisible()
+  await page.getByTestId('learn-finish').click()
+  await expect(page.getByTestId('home-learn')).toContainText('今日 5/5')
+  await expect(page.getByTestId('due-count')).toHaveText('0') // new cards are due tomorrow
+})
+
+test('review: due cards, wrong answer requeued as practice', async ({ page }) => {
+  await page.goto('./?demo=1')
+  await expect(page.getByTestId('due-count')).toHaveText('4')
+  await page.getByTestId('home-review').click()
+  await expect(page.getByTestId('test-direction')).toBeVisible()
+  // Pick a wrong option on purpose.
+  const wrong = page.locator('[data-testid^="option-"]:not([data-id="' + (await correctId(page)) + '"])').first()
+  await wrong.click()
+  await expect(page.getByTestId('verdict')).toContainText('残念')
+  await page.getByTestId('next').click()
+  for (let i = 0; i < 3; i++) {
+    await page.getByTestId(`option-${await correctId(page)}`).click()
+    await page.getByTestId('next').click()
+  }
+  // The missed card comes back as practice.
+  await expect(page.locator('.badge.practice')).toBeVisible()
+  await page.getByTestId(`option-${await correctId(page)}`).click()
+  await page.getByTestId('next').click()
+  await expect(page.getByTestId('review-finish')).toBeVisible()
+  await expect(page.locator('.summary .score')).toHaveText('4枚中 3枚 正解')
+  await page.getByTestId('review-finish').click()
+  await expect(page.getByTestId('due-count')).toHaveText('0')
+})
+
+test('settings switch to traditional characters everywhere', async ({ page }) => {
+  await page.goto('./')
+  await page.getByTestId('home-settings').click()
+  await page.getByTestId('script-traditional').click()
+  await page.getByTestId('close').click()
+  await expect(page.locator('.lesson-title')).toContainText('她的日語怎麼樣？')
+})
+
+test('screenshots for docs', async ({ page }) => {
+  await page.goto('./?demo=1')
+  await expect(page.getByTestId('due-count')).toHaveText('4')
+  await shot(page, '1-home')
+
+  await page.getByTestId('home-learn').click()
+  await expect(page.getByTestId('pair-card')).toBeVisible()
+  await shot(page, '2-pair-card')
+  for (let i = 0; i < 5; i++) await page.getByTestId('learn-next').click()
+  await page.getByTestId('tile-chinese-L05-W07').click()
+  await page.getByTestId('tile-japanese-L05-W07').click()
+  await page.getByTestId('tile-chinese-L05-W08').click()
+  await shot(page, '3-matching')
+  await page.getByTestId('close').click()
+
+  await page.getByTestId('home-review').click()
+  await expect(page.getByTestId('test-direction')).toBeVisible()
+  await shot(page, '4-review')
+  await page.locator('[data-testid^="option-"]:not([data-id="' + (await correctId(page)) + '"])').first().click()
+  await shot(page, '5-review-answered')
+  await page.getByTestId('close').click()
+
+  await page.getByTestId('home-words').click()
+  await shot(page, '6-word-list')
+  await page.getByTestId('close').click()
+  await page.getByTestId('home-settings').click()
+  await shot(page, '7-settings')
+})
+
+test('works offline after the first visit', async ({ page, context, browserName }) => {
+  test.skip(browserName === 'webkit' && !!process.env.CI, 'service workers vary on CI WebKit')
+  await page.goto('./')
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+  })
+  await page.reload() // let the service worker control the page
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'ことばブリッジ' })).toBeVisible()
+  await context.setOffline(false)
+})
+
+/** The correct option id for the question on screen, read from the app's own markup. */
+async function correctId(page: Page): Promise<string> {
+  // Wait for the next question: the previous one is marked data-answered.
+  return page.locator('.choice:not([data-answered])').getAttribute('data-answer') as Promise<string>
+}

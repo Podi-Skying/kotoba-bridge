@@ -1,0 +1,59 @@
+import type { App } from '../app'
+import { AnswerQueue, makeQuestion } from '../core/practice'
+import type { LearningCard } from '../core/backup'
+import { answerReview, dueToday } from '../store'
+import { h } from '../ui/dom'
+import { button, paperCard, topBar } from '../ui/components'
+import { choiceView } from './choice'
+
+/**
+ * Daily review: due cards only, shuffled, answered-today excluded.
+ * A wrong card goes to the end of the round as practice; practice never
+ * changes boxes.
+ */
+export async function reviewScreen(app: App): Promise<HTMLElement> {
+  const due = await dueToday()
+  const byId = new Map(due.map((c) => [c.id, c]))
+  const queue = new AnswerQueue<LearningCard>(due, (c) => c.id)
+  const pool = app.lesson.words.map((w) => w.id)
+
+  const root = h('main', { class: 'screen review' })
+  const bar = topBar('', () => app.go(''))
+  const title = bar.querySelector('.topbar-title')!
+  const body = h('div', { class: 'body' })
+  root.append(bar, body)
+
+  function next() {
+    const entry = queue.current
+    if (!entry) return summary()
+    const card = byId.get(entry.item.id)!
+    title.textContent = `復習 ${Math.min(queue.scheduledAnswered + 1, queue.scheduledCount)}/${queue.scheduledCount}`
+    body.replaceChildren(
+      choiceView(app, makeQuestion(card.wordId, card.skill, pool), entry.isPractice, async (correct) => {
+        await answerReview(card, correct, entry.isPractice)
+        queue.answer(correct)
+        next()
+      }),
+    )
+    window.scrollTo(0, 0)
+  }
+
+  function summary() {
+    const total = queue.scheduledCount
+    const missed = queue.missedFirstTime.size
+    title.textContent = '復習 完了'
+    body.replaceChildren(
+      paperCard(
+        'left',
+        { class: 'summary' },
+        h('h2', {}, total ? '復習完了！' : '今日の復習はありません'),
+        total ? h('p', { class: 'score' }, `${total}枚中 ${total - missed}枚 正解`) : null,
+        missed ? h('p', {}, `間違えた${missed}枚は1つ下のボックスに戻り、明日もう一度出てきます。`) : null,
+        button('ホームへ', () => app.go(''), { tone: 'blue', 'data-testid': 'review-finish' }),
+      ),
+    )
+  }
+
+  next()
+  return root
+}
