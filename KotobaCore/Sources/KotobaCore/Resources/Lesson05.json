@@ -1,0 +1,487 @@
+{
+ "lesson": 5,
+ "title": {
+  "simplified": "她的日语怎么样？",
+  "traditional": "她的日語怎麼樣？",
+  "pinyin": "Tā de Rìyǔ zěnmeyàng?",
+  "ja": "彼女の日本語はどうですか"
+ },
+ "words": [
+  {
+   "id": "L05-W01",
+   "simplified": "哪国人",
+   "traditional": "哪國人",
+   "pinyin": "nǎ guó rén",
+   "ja": "どこの国の人",
+   "example": {
+    "simplified": "你是哪国人？",
+    "traditional": "你是哪國人？",
+    "pinyin": "Nǐ shì nǎ guó rén?",
+    "ja": "あなたはどこの国の人ですか。"
+   }
+  },
+  {
+   "id": "L05-W02",
+   "simplified": "美国人",
+   "traditional": "美國人",
+   "pinyin": "Měiguórén",
+   "ja": "アメリカ人",
+   "example": {
+    "simplified": "我朋友是美国人。",
+    "traditional": "我朋友是美國人。",
+    "pinyin": "Wǒ péngyou shì Měiguórén.",
+    "ja": "私の友達はアメリカ人です。"
+   }
+  },
+  {
+   "id": "L05-W03",
+   "simplified": "来自",
+   "traditional": "來自",
+   "pinyin": "láizì",
+   "ja": "〜から来る",
+   "example": {
+    "simplified": "我来自东京。",
+    "traditional": "我來自東京。",
+    "pinyin": "Wǒ láizì Dōngjīng.",
+    "ja": "私は東京から来ました。"
+   }
+  },
+  {
+   "id": "L05-W04",
+   "simplified": "纽约",
+   "traditional": "紐約",
+   "pinyin": "Niǔyuē",
+   "ja": "ニューヨーク",
+   "example": {
+    "simplified": "纽约很大。",
+    "traditional": "紐約很大。",
+    "pinyin": "Niǔyuē hěn dà.",
+    "ja": "ニューヨークは大きいです。"
+   }
+  },
+  {
+   "id": "L05-W05",
+   "simplified": "什么",
+   "traditional": "什麼",
+   "pinyin": "shénme",
+   "ja": "なに・どんな",
+   "example": {
+    "simplified": "你喝什么？",
+    "traditional": "你喝什麼？",
+    "pinyin": "Nǐ hē shénme?",
+    "ja": "何を飲みますか。"
+   }
+  },
+  {
+   "id": "L05-W06",
+   "simplified": "课",
+   "traditional": "課",
+   "pinyin": "kè",
+   "ja": "授業",
+   "example": {
+    "simplified": "明天有课吗？",
+    "traditional": "明天有課嗎？",
+    "pinyin": "Míngtiān yǒu kè ma?",
+    "ja": "明日は授業がありますか。"
+   }
+  },
+  {
+   "id": "L05-W07",
+   "simplified": "会计学",
+   "traditional": "會計學",
+   "pinyin": "kuàijìxué",
+   "ja": "会計学",
+   "example": {
+    "simplified": "我姐姐学习会计学。",
+    "traditional": "我姐姐學習會計學。",
+    "pinyin": "Wǒ jiějie xuéxí kuàijìxué.",
+    "ja": "姉は会計学を勉強しています。"
+   }
+  },
+  {
+   "id": "L05-W08",
+   "simplified": "英语",
+   "traditional": "英語",
+   "pinyin": "Yīngyǔ",
+   "ja": "英語",
+   "example": {
+    "simplified": "你会说英语吗？",
+    "traditional": "你會說英語嗎？",
+    "pinyin": "Nǐ huì shuō Yīngyǔ ma?",
+    "ja": "英語を話せますか。"
+   }
+  },
+  {
+   "id": "L05-W09",
+   "simplified": "怎么样",
+   "traditional": "怎麼樣",
+   "pinyin": "zěnmeyàng",
+   "ja": "どうですか",
+   "example": {
+    "simplified": "青岛啤酒怎么样？",
+    "traditional": "青島啤酒怎麼樣？",
+    "pinyin": "Qīngdǎo píjiǔ zěnmeyàng?",
+    "ja": "青島ビールはどうですか。"
+   }
+  },
+  {
+   "id": "L05-W10",
+   "simplified": "不错",
+   "traditional": "不錯",
+   "pinyin": "búcuò",
+   "ja": "なかなか良い",
+   "example": {
+    "simplified": "这个菜不错。",
+    "traditional": "這個菜不錯。",
+    "pinyin": "Zhège cài búcuò.",
+    "ja": "この料理はなかなか良いです。"
+   }
+  },
+  {
+   "id": "L05-W11",
+   "simplified": "汉字",
+   "traditional": "漢字",
+   "pinyin": "Hànzì",
+   "ja": "漢字",
+   "example": {
+    "simplified": "汉字很有意思。",
+    "traditional": "漢字很有意思。",
+    "pinyin": "Hànzì hěn yǒu yìsi.",
+    "ja": "漢字はおもしろいです。"
+   }
+  },
+  {
+   "id": "L05-W12",
+   "simplified": "怎么",
+   "traditional": "怎麼",
+   "pinyin": "zěnme",
+   "ja": "どのように・どうして",
+   "example": {
+    "simplified": "你怎么不来？",
+    "traditional": "你怎麼不來？",
+    "pinyin": "Nǐ zěnme bù lái?",
+    "ja": "どうして来ないの？"
+   }
+  },
+  {
+   "id": "L05-W13",
+   "simplified": "念",
+   "traditional": "念",
+   "pinyin": "niàn",
+   "ja": "声に出して読む",
+   "example": {
+    "simplified": "请念一下。",
+    "traditional": "請念一下。",
+    "pinyin": "Qǐng niàn yíxià.",
+    "ja": "ちょっと読んでください。"
+   }
+  },
+  {
+   "id": "L05-W14",
+   "simplified": "围巾",
+   "traditional": "圍巾",
+   "pinyin": "wéijīn",
+   "ja": "マフラー",
+   "example": {
+    "simplified": "这是我的围巾。",
+    "traditional": "這是我的圍巾。",
+    "pinyin": "Zhè shì wǒ de wéijīn.",
+    "ja": "これは私のマフラーです。"
+   }
+  },
+  {
+   "id": "L05-W15",
+   "simplified": "小笼包",
+   "traditional": "小籠包",
+   "pinyin": "xiǎolóngbāo",
+   "ja": "ショーロンポー",
+   "example": {
+    "simplified": "我想吃小笼包。",
+    "traditional": "我想吃小籠包。",
+    "pinyin": "Wǒ xiǎng chī xiǎolóngbāo.",
+    "ja": "ショーロンポーが食べたいです。"
+   }
+  },
+  {
+   "id": "L05-W16",
+   "simplified": "喜欢",
+   "traditional": "喜歡",
+   "pinyin": "xǐhuan",
+   "ja": "好き",
+   "example": {
+    "simplified": "我喜欢猫。",
+    "traditional": "我喜歡貓。",
+    "pinyin": "Wǒ xǐhuan māo.",
+    "ja": "私は猫が好きです。"
+   }
+  },
+  {
+   "id": "L05-W17",
+   "simplified": "花儿",
+   "traditional": "花兒",
+   "pinyin": "huār",
+   "ja": "花",
+   "example": {
+    "simplified": "公园里有很多花儿。",
+    "traditional": "公園裡有很多花兒。",
+    "pinyin": "Gōngyuán li yǒu hěn duō huār.",
+    "ja": "公園には花がたくさんあります。"
+   }
+  },
+  {
+   "id": "L05-W18",
+   "simplified": "樱花",
+   "traditional": "櫻花",
+   "pinyin": "yīnghuā",
+   "ja": "桜",
+   "example": {
+    "simplified": "樱花很漂亮。",
+    "traditional": "櫻花很漂亮。",
+    "pinyin": "Yīnghuā hěn piàoliang.",
+    "ja": "桜はきれいです。"
+   }
+  },
+  {
+   "id": "L05-W19",
+   "simplified": "这个",
+   "traditional": "這個",
+   "pinyin": "zhège",
+   "ja": "これ・この",
+   "example": {
+    "simplified": "我要这个。",
+    "traditional": "我要這個。",
+    "pinyin": "Wǒ yào zhège.",
+    "ja": "これをください。"
+   }
+  },
+  {
+   "id": "L05-W20",
+   "simplified": "菜",
+   "traditional": "菜",
+   "pinyin": "cài",
+   "ja": "料理・おかず",
+   "example": {
+    "simplified": "这个菜怎么做？",
+    "traditional": "這個菜怎麼做？",
+    "pinyin": "Zhège cài zěnme zuò?",
+    "ja": "この料理はどうやって作りますか。"
+   }
+  },
+  {
+   "id": "L05-W21",
+   "simplified": "做",
+   "traditional": "做",
+   "pinyin": "zuò",
+   "ja": "作る",
+   "example": {
+    "simplified": "你在做什么？",
+    "traditional": "你在做什麼？",
+    "pinyin": "Nǐ zài zuò shénme?",
+    "ja": "何をしているの？"
+   }
+  },
+  {
+   "id": "L05-W22",
+   "simplified": "中央公园",
+   "traditional": "中央公園",
+   "pinyin": "Zhōngyāng gōngyuán",
+   "ja": "セントラルパーク",
+   "example": {
+    "simplified": "我们去中央公园吧。",
+    "traditional": "我們去中央公園吧。",
+    "pinyin": "Wǒmen qù Zhōngyāng gōngyuán ba.",
+    "ja": "セントラルパークに行きましょう。"
+   }
+  },
+  {
+   "id": "L05-W23",
+   "simplified": "走",
+   "traditional": "走",
+   "pinyin": "zǒu",
+   "ja": "歩く・行く",
+   "example": {
+    "simplified": "我们走吧。",
+    "traditional": "我們走吧。",
+    "pinyin": "Wǒmen zǒu ba.",
+    "ja": "行きましょう。"
+   }
+  },
+  {
+   "id": "L05-W24",
+   "simplified": "这么",
+   "traditional": "這麼",
+   "pinyin": "zhème",
+   "ja": "こんなに",
+   "example": {
+    "simplified": "今天这么冷！",
+    "traditional": "今天這麼冷！",
+    "pinyin": "Jīntiān zhème lěng!",
+    "ja": "今日はこんなに寒い！"
+   }
+  },
+  {
+   "id": "L05-W25",
+   "simplified": "青岛啤酒",
+   "traditional": "青島啤酒",
+   "pinyin": "Qīngdǎo píjiǔ",
+   "ja": "青島ビール",
+   "example": {
+    "simplified": "我喝青岛啤酒。",
+    "traditional": "我喝青島啤酒。",
+    "pinyin": "Wǒ hē Qīngdǎo píjiǔ.",
+    "ja": "私は青島ビールを飲みます。"
+   }
+  },
+  {
+   "id": "L05-W26",
+   "simplified": "好喝",
+   "traditional": "好喝",
+   "pinyin": "hǎohē",
+   "ja": "（飲んで）おいしい",
+   "example": {
+    "simplified": "这个茶很好喝。",
+    "traditional": "這個茶很好喝。",
+    "pinyin": "Zhège chá hěn hǎohē.",
+    "ja": "このお茶はおいしいです。"
+   }
+  },
+  {
+   "id": "L05-W27",
+   "simplified": "学习",
+   "traditional": "學習",
+   "pinyin": "xuéxí",
+   "ja": "勉強する",
+   "example": {
+    "simplified": "我每天学习中文。",
+    "traditional": "我每天學習中文。",
+    "pinyin": "Wǒ měitiān xuéxí Zhōngwén.",
+    "ja": "私は毎日中国語を勉強します。"
+   }
+  },
+  {
+   "id": "L05-W28",
+   "simplified": "外语",
+   "traditional": "外語",
+   "pinyin": "wàiyǔ",
+   "ja": "外国語",
+   "example": {
+    "simplified": "你会几种外语？",
+    "traditional": "你會幾種外語？",
+    "pinyin": "Nǐ huì jǐ zhǒng wàiyǔ?",
+    "ja": "外国語をいくつ話せますか。"
+   }
+  },
+  {
+   "id": "L05-W29",
+   "simplified": "衬衫",
+   "traditional": "襯衫",
+   "pinyin": "chènshān",
+   "ja": "シャツ",
+   "example": {
+    "simplified": "这件衬衫很好看。",
+    "traditional": "這件襯衫很好看。",
+    "pinyin": "Zhè jiàn chènshān hěn hǎokàn.",
+    "ja": "このシャツはすてきです。"
+   }
+  },
+  {
+   "id": "L05-W30",
+   "simplified": "呢",
+   "traditional": "呢",
+   "pinyin": "ne",
+   "ja": "〜は？（問いかけ）",
+   "example": {
+    "simplified": "我是日本人，你呢？",
+    "traditional": "我是日本人，你呢？",
+    "pinyin": "Wǒ shì Rìběnrén, nǐ ne?",
+    "ja": "私は日本人です。あなたは？"
+   }
+  }
+ ],
+ "patterns": [
+  {
+   "id": "L05-P1",
+   "simplified": "什么",
+   "traditional": "什麼",
+   "pinyin": "shénme",
+   "ja": "なに／どんな",
+   "examples": [
+    {
+     "simplified": "这是什么？",
+     "traditional": "這是什麼？",
+     "pinyin": "Zhè shì shénme?",
+     "ja": "これは何ですか。"
+    },
+    {
+     "simplified": "你喜欢什么菜？",
+     "traditional": "你喜歡什麼菜？",
+     "pinyin": "Nǐ xǐhuan shénme cài?",
+     "ja": "どんな料理が好きですか。"
+    }
+   ]
+  },
+  {
+   "id": "L05-P2",
+   "simplified": "哪",
+   "traditional": "哪",
+   "pinyin": "nǎ",
+   "ja": "どれ／どの",
+   "examples": [
+    {
+     "simplified": "你要哪个？",
+     "traditional": "你要哪個？",
+     "pinyin": "Nǐ yào nǎge?",
+     "ja": "どれが欲しいですか。"
+    },
+    {
+     "simplified": "你喜欢哪个颜色？",
+     "traditional": "你喜歡哪個顏色？",
+     "pinyin": "Nǐ xǐhuan nǎge yánsè?",
+     "ja": "どの色が好きですか。"
+    }
+   ]
+  },
+  {
+   "id": "L05-P3",
+   "simplified": "怎么",
+   "traditional": "怎麼",
+   "pinyin": "zěnme",
+   "ja": "どのように／なぜ",
+   "examples": [
+    {
+     "simplified": "去车站怎么走？",
+     "traditional": "去車站怎麼走？",
+     "pinyin": "Qù chēzhàn zěnme zǒu?",
+     "ja": "駅へはどう行きますか。"
+    },
+    {
+     "simplified": "你怎么不吃？",
+     "traditional": "你怎麼不吃？",
+     "pinyin": "Nǐ zěnme bù chī?",
+     "ja": "どうして食べないの？"
+    }
+   ]
+  },
+  {
+   "id": "L05-P4",
+   "simplified": "怎么样",
+   "traditional": "怎麼樣",
+   "pinyin": "zěnmeyàng",
+   "ja": "どうですか",
+   "examples": [
+    {
+     "simplified": "明天怎么样？",
+     "traditional": "明天怎麼樣？",
+     "pinyin": "Míngtiān zěnmeyàng?",
+     "ja": "明日はどうですか。"
+    },
+    {
+     "simplified": "你的中文怎么样？",
+     "traditional": "你的中文怎麼樣？",
+     "pinyin": "Nǐ de Zhōngwén zěnmeyàng?",
+     "ja": "あなたの中国語はどうですか。"
+    }
+   ]
+  }
+ ]
+}

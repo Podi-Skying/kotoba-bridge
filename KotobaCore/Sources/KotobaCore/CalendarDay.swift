@@ -38,6 +38,17 @@ public struct CalendarDay: Hashable, Comparable, Codable, Sendable, CustomString
         return CalendarDay(moved, calendar: calendar)
     }
 
+    /// Compact integer form, yyyymmdd (e.g. 20261214). Handy for storage.
+    public var key: Int { year * 10_000 + month * 100 + day }
+
+    /// Inverse of `key`. Returns nil for 0 or a malformed value.
+    public init?(key: Int) {
+        guard key > 0 else { return nil }
+        let y = key / 10_000, m = (key / 100) % 100, d = key % 100
+        guard (1...12).contains(m), (1...31).contains(d) else { return nil }
+        self.init(year: y, month: m, day: d)
+    }
+
     public static func < (lhs: CalendarDay, rhs: CalendarDay) -> Bool {
         (lhs.year, lhs.month, lhs.day) < (rhs.year, rhs.month, rhs.day)
     }

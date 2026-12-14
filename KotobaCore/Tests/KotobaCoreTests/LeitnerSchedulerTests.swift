@@ -1,4 +1,3 @@
-#if canImport(XCTest)
 import XCTest
 @testable import KotobaCore
 
@@ -228,4 +227,3 @@ final class LeitnerSchedulerTests: XCTestCase {
         XCTAssertEqual(next.dueDay, CalendarDay(year: 2026, month: 7, day: 21))
     }
 }
-#endif
