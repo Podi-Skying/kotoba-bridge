@@ -9,7 +9,10 @@
     "preview": "vite preview --port 4173 --strictPort",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "icons": "node scripts/make-icons.mjs"
+    "icons": "node scripts/make-icons.mjs",
+    "audio:gen": "node scripts/gen-audio.mjs",
+    "audio:sheet": "node scripts/make-recording-sheet.mjs",
+    "audio:import": "node scripts/import-recordings.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

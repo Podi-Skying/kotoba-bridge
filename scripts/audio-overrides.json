@@ -1,0 +1,3 @@
+{
+  "_comment": "Optional SSML that replaces the plain text for a clip id, e.g. to fix a polyphone: \"L05-P1-ex1\": \"这是<phoneme alphabet=\\\"sapi\\\" ph=\\\"shen 2 me 5\\\">什么</phoneme>？\". Keys starting with _ are ignored."
+}

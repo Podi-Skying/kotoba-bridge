@@ -7,3 +7,9 @@ node_modules/
 dist/
 test-results/
 playwright-report/
+
+# Secrets for scripts/gen-audio.mjs
+.env.local
+.env*.local
+# Raw voice recordings (may be a private person's voice); only the converted clips are published
+recordings/

@@ -31,6 +31,46 @@ our own.
   - audio autoplay and voice
   - backup and restore of progress as one JSON file
 
+## Pronunciation audio
+
+The app plays a pre-made clip for each word, word example and grammar
+example when one exists, and the iPhone's own Chinese voice otherwise.
+The 🐢 button plays the slow clip, or the device voice at a slow rate.
+
+- Clips: `public/audio/zh/<id>.mp3` and `<id>-slow.mp3` (mono mp3, cached for offline use).
+- List: `public/audio/manifest.json`, with `source` set to `tts` or `human` for each clip.
+- Clip ids: `L05-W01` (word), `L05-W01-ex` (its example), `L05-P1-ex1` (grammar example).
+
+### Natural TTS (Azure)
+
+1. Put the key in `.env.local`, which git ignores:
+
+   ```
+   AZURE_SPEECH_KEY=...
+   AZURE_SPEECH_REGION=japaneast
+   ```
+
+2. Preview, then generate:
+
+   ```bash
+   npm run audio:gen -- --dry-run
+   ```
+
+   ```bash
+   npm run audio:gen
+   ```
+
+   It creates only missing clips and never replaces a `human` clip. Use `--force` to regenerate TTS clips, `--only <ids>` for some, and set `AZURE_SPEECH_VOICE` to change the voice (default `zh-CN-XiaoxiaoNeural`).
+3. To fix a misread character, add SSML for that clip id to `scripts/audio-overrides.json`.
+
+### Human recordings
+
+1. `npm run audio:sheet` writes `docs/recording-sheet.md` (and `.csv`) with the file name for each line.
+2. Record with Voice Memos, name each file as listed (for example `L05-W01.m4a`), and put the files in `recordings/`. git ignores that folder.
+3. `npm run audio:import` (needs `ffmpeg`) trims silence, evens out loudness, writes the mp3 clips and marks them `human`. Without a `-slow` recording, the slow clip is made from the normal one.
+
+The converted clips are published with the site, so record only voices whose owner agrees to that.
+
 ## Develop
 
 ```bash
