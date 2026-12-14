@@ -134,27 +134,32 @@ test.describe('pronunciation clips', () => {
   test.use({ serviceWorkers: 'block' })
 
   test('plays a listed clip, slow clip on 🐢, device voice otherwise', async ({ page }) => {
+    // Record what the app asks to play. Headless WebKit media loading is
+    // unreliable, so play() is stubbed to succeed.
+    await page.addInitScript(() => {
+      const w = window as unknown as { played: string[] }
+      w.played = []
+      HTMLMediaElement.prototype.play = function () {
+        w.played.push(new URL(this.src).pathname)
+        return Promise.resolve()
+      }
+      speechSynthesis.speak = (u: SpeechSynthesisUtterance) => w.played.push(`tts:${u.text}:${u.rate}`)
+    })
     await page.route('**/audio/manifest.json', (r) =>
       r.fulfill({ json: { version: 1, clips: { 'L05-W01': { source: 'tts' }, 'L05-W01-slow': { source: 'human' } } } }),
     )
-    const requested: string[] = []
-    await page.route('**/audio/zh/*.mp3', (r) => {
-      requested.push(new URL(r.request().url()).pathname)
-      return r.fulfill({ path: 'tests/fixtures/tone.mp3', contentType: 'audio/mpeg' })
-    })
+    const played = () => page.evaluate(() => (window as unknown as { played: string[] }).played.slice())
     await page.goto('./#/word/L05-W01')
     const card = page.getByTestId('pair-card')
     await card.getByTestId('speak').click()
-    await expect.poll(() => requested.some((p) => p.endsWith('/audio/zh/L05-W01.mp3'))).toBe(true)
+    await expect.poll(async () => (await played()).at(-1)).toMatch(/\/audio\/zh\/L05-W01\.mp3$/)
     await card.getByTestId('speak-slow').click()
-    await expect.poll(() => requested.some((p) => p.endsWith('/audio/zh/L05-W01-slow.mp3'))).toBe(true)
+    await expect.poll(async () => (await played()).at(-1)).toMatch(/\/audio\/zh\/L05-W01-slow\.mp3$/)
 
-    // L05-W02 has no clip: no mp3 request, the device voice is used instead.
-    const before = requested.length
+    // L05-W02 has no clip in this manifest: the device voice is used instead.
     await page.goto('./#/word/L05-W02')
-    await page.getByTestId('pair-card').getByTestId('speak').click()
-    await page.waitForTimeout(300)
-    expect(requested.length).toBe(before)
+    await page.getByTestId('pair-card').getByTestId('speak-slow').click()
+    await expect.poll(async () => (await played()).filter((p) => p.endsWith('.mp3')).some((p) => p.includes('L05-W02'))).toBe(false)
   })
 
   test('settings shows the voice download tip', async ({ page }) => {

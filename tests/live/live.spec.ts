@@ -28,5 +28,12 @@ test('live site: assets, manifest, service worker, learn flow, offline', async (
   await context.setOffline(true)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'ことばブリッジ' })).toBeVisible()
+  // Pronunciation clips come from the service worker cache while offline.
+  const clip = await page.evaluate(async () => {
+    const r = await fetch('audio/zh/L05-W01.mp3')
+    return { ok: r.ok, type: r.headers.get('content-type'), size: (await r.arrayBuffer()).byteLength }
+  })
+  expect(clip.ok).toBe(true)
+  expect(clip.size).toBeGreaterThan(1000)
   await context.setOffline(false)
 })

@@ -1,4 +1,413 @@
 {
   "version": 1,
-  "clips": {}
+  "clips": {
+    "L05-P1-ex1": {
+      "source": "tts"
+    },
+    "L05-P1-ex1-slow": {
+      "source": "tts"
+    },
+    "L05-P1-ex2": {
+      "source": "tts"
+    },
+    "L05-P1-ex2-slow": {
+      "source": "tts"
+    },
+    "L05-P2-ex1": {
+      "source": "tts"
+    },
+    "L05-P2-ex1-slow": {
+      "source": "tts"
+    },
+    "L05-P2-ex2": {
+      "source": "tts"
+    },
+    "L05-P2-ex2-slow": {
+      "source": "tts"
+    },
+    "L05-P3-ex1": {
+      "source": "tts"
+    },
+    "L05-P3-ex1-slow": {
+      "source": "tts"
+    },
+    "L05-P3-ex2": {
+      "source": "tts"
+    },
+    "L05-P3-ex2-slow": {
+      "source": "tts"
+    },
+    "L05-P4-ex1": {
+      "source": "tts"
+    },
+    "L05-P4-ex1-slow": {
+      "source": "tts"
+    },
+    "L05-P4-ex2": {
+      "source": "tts"
+    },
+    "L05-P4-ex2-slow": {
+      "source": "tts"
+    },
+    "L05-W01": {
+      "source": "tts"
+    },
+    "L05-W01-ex": {
+      "source": "tts"
+    },
+    "L05-W01-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W01-slow": {
+      "source": "tts"
+    },
+    "L05-W02": {
+      "source": "tts"
+    },
+    "L05-W02-ex": {
+      "source": "tts"
+    },
+    "L05-W02-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W02-slow": {
+      "source": "tts"
+    },
+    "L05-W03": {
+      "source": "tts"
+    },
+    "L05-W03-ex": {
+      "source": "tts"
+    },
+    "L05-W03-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W03-slow": {
+      "source": "tts"
+    },
+    "L05-W04": {
+      "source": "tts"
+    },
+    "L05-W04-ex": {
+      "source": "tts"
+    },
+    "L05-W04-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W04-slow": {
+      "source": "tts"
+    },
+    "L05-W05": {
+      "source": "tts"
+    },
+    "L05-W05-ex": {
+      "source": "tts"
+    },
+    "L05-W05-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W05-slow": {
+      "source": "tts"
+    },
+    "L05-W06": {
+      "source": "tts"
+    },
+    "L05-W06-ex": {
+      "source": "tts"
+    },
+    "L05-W06-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W06-slow": {
+      "source": "tts"
+    },
+    "L05-W07": {
+      "source": "tts"
+    },
+    "L05-W07-ex": {
+      "source": "tts"
+    },
+    "L05-W07-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W07-slow": {
+      "source": "tts"
+    },
+    "L05-W08": {
+      "source": "tts"
+    },
+    "L05-W08-ex": {
+      "source": "tts"
+    },
+    "L05-W08-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W08-slow": {
+      "source": "tts"
+    },
+    "L05-W09": {
+      "source": "tts"
+    },
+    "L05-W09-ex": {
+      "source": "tts"
+    },
+    "L05-W09-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W09-slow": {
+      "source": "tts"
+    },
+    "L05-W10": {
+      "source": "tts"
+    },
+    "L05-W10-ex": {
+      "source": "tts"
+    },
+    "L05-W10-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W10-slow": {
+      "source": "tts"
+    },
+    "L05-W11": {
+      "source": "tts"
+    },
+    "L05-W11-ex": {
+      "source": "tts"
+    },
+    "L05-W11-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W11-slow": {
+      "source": "tts"
+    },
+    "L05-W12": {
+      "source": "tts"
+    },
+    "L05-W12-ex": {
+      "source": "tts"
+    },
+    "L05-W12-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W12-slow": {
+      "source": "tts"
+    },
+    "L05-W13": {
+      "source": "tts"
+    },
+    "L05-W13-ex": {
+      "source": "tts"
+    },
+    "L05-W13-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W13-slow": {
+      "source": "tts"
+    },
+    "L05-W14": {
+      "source": "tts"
+    },
+    "L05-W14-ex": {
+      "source": "tts"
+    },
+    "L05-W14-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W14-slow": {
+      "source": "tts"
+    },
+    "L05-W15": {
+      "source": "tts"
+    },
+    "L05-W15-ex": {
+      "source": "tts"
+    },
+    "L05-W15-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W15-slow": {
+      "source": "tts"
+    },
+    "L05-W16": {
+      "source": "tts"
+    },
+    "L05-W16-ex": {
+      "source": "tts"
+    },
+    "L05-W16-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W16-slow": {
+      "source": "tts"
+    },
+    "L05-W17": {
+      "source": "tts"
+    },
+    "L05-W17-ex": {
+      "source": "tts"
+    },
+    "L05-W17-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W17-slow": {
+      "source": "tts"
+    },
+    "L05-W18": {
+      "source": "tts"
+    },
+    "L05-W18-ex": {
+      "source": "tts"
+    },
+    "L05-W18-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W18-slow": {
+      "source": "tts"
+    },
+    "L05-W19": {
+      "source": "tts"
+    },
+    "L05-W19-ex": {
+      "source": "tts"
+    },
+    "L05-W19-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W19-slow": {
+      "source": "tts"
+    },
+    "L05-W20": {
+      "source": "tts"
+    },
+    "L05-W20-ex": {
+      "source": "tts"
+    },
+    "L05-W20-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W20-slow": {
+      "source": "tts"
+    },
+    "L05-W21": {
+      "source": "tts"
+    },
+    "L05-W21-ex": {
+      "source": "tts"
+    },
+    "L05-W21-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W21-slow": {
+      "source": "tts"
+    },
+    "L05-W22": {
+      "source": "tts"
+    },
+    "L05-W22-ex": {
+      "source": "tts"
+    },
+    "L05-W22-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W22-slow": {
+      "source": "tts"
+    },
+    "L05-W23": {
+      "source": "tts"
+    },
+    "L05-W23-ex": {
+      "source": "tts"
+    },
+    "L05-W23-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W23-slow": {
+      "source": "tts"
+    },
+    "L05-W24": {
+      "source": "tts"
+    },
+    "L05-W24-ex": {
+      "source": "tts"
+    },
+    "L05-W24-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W24-slow": {
+      "source": "tts"
+    },
+    "L05-W25": {
+      "source": "tts"
+    },
+    "L05-W25-ex": {
+      "source": "tts"
+    },
+    "L05-W25-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W25-slow": {
+      "source": "tts"
+    },
+    "L05-W26": {
+      "source": "tts"
+    },
+    "L05-W26-ex": {
+      "source": "tts"
+    },
+    "L05-W26-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W26-slow": {
+      "source": "tts"
+    },
+    "L05-W27": {
+      "source": "tts"
+    },
+    "L05-W27-ex": {
+      "source": "tts"
+    },
+    "L05-W27-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W27-slow": {
+      "source": "tts"
+    },
+    "L05-W28": {
+      "source": "tts"
+    },
+    "L05-W28-ex": {
+      "source": "tts"
+    },
+    "L05-W28-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W28-slow": {
+      "source": "tts"
+    },
+    "L05-W29": {
+      "source": "tts"
+    },
+    "L05-W29-ex": {
+      "source": "tts"
+    },
+    "L05-W29-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W29-slow": {
+      "source": "tts"
+    },
+    "L05-W30": {
+      "source": "tts"
+    },
+    "L05-W30-ex": {
+      "source": "tts"
+    },
+    "L05-W30-ex-slow": {
+      "source": "tts"
+    },
+    "L05-W30-slow": {
+      "source": "tts"
+    }
+  }
 }

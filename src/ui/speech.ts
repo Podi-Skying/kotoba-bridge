@@ -12,7 +12,10 @@ import {
 
 let preferredURI = ''
 let manifest: AudioManifest = EMPTY_MANIFEST
-let current: HTMLAudioElement | null = null
+// One shared element: on iPhone, once a tap has played it, later plays
+// (autoplay after moving to the next card) are allowed too.
+let player: HTMLAudioElement | null = null
+let playToken = 0
 
 export function setPreferredVoice(uri: string) {
   preferredURI = uri
@@ -69,8 +72,7 @@ function speakWithDevice(text: string, slow: boolean) {
 }
 
 function stop() {
-  current?.pause()
-  current = null
+  player?.pause()
   synth()?.cancel()
 }
 
@@ -88,11 +90,12 @@ export function speak(text: string, opts: SpeakOptions = {}) {
     speakWithDevice(text, slow)
     return
   }
-  const audio = new Audio(url)
-  audio.dataset.clip = url
-  current = audio
+  player ??= new Audio()
+  const token = ++playToken
+  player.src = url
+  player.dataset.clip = url
   // If the file is missing or playback is blocked, use the device voice.
-  audio.play().catch(() => {
-    if (current === audio) speakWithDevice(text, slow)
+  player.play().catch(() => {
+    if (token === playToken) speakWithDevice(text, slow)
   })
 }
