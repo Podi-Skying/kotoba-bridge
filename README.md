@@ -73,11 +73,11 @@ BASE_PATH=/kotoba-bridge/ npm run build
 - **GitHub Pages** (chosen): `.github/workflows/pages.yml` runs the tests, builds with `BASE_PATH=/kotoba-bridge/` and deploys on every push to `main`. It needs a public repository on a free plan, and Pages source set to GitHub Actions.
 - **Cloudflare Pages / Netlify**: work with a private repository. Build command `npm run build`, output folder `dist`. Leave `BASE_PATH` unset.
 
-Check the sub-path build locally with `BASE_PATH=/kotoba-bridge/ npm run test:e2e`.
+Check the sub-path build locally with `BASE_PATH=/kotoba-bridge/ npm run test:e2e`, and the deployed site with `npx playwright test --config playwright.live.config.ts`.
 
 ## Install on iPhone
 
-Live site (after GitHub Pages is enabled): https://podi-skying.github.io/kotoba-bridge/
+Live site: https://podi-skying.github.io/kotoba-bridge/
 
 ### 日本語
 
