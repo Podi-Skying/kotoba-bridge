@@ -122,6 +122,8 @@ export interface TopBarOptions {
   onSettings?: () => void
   /** Replaces the gear (e.g. スキップ on the tour). */
   trailing?: Node
+  /** Top-left when there is no back button (e.g. そら on the home screen). */
+  leading?: Node
 }
 
 export interface TopBar {
@@ -134,8 +136,17 @@ export interface TopBar {
 export function topBar(opts: TopBarOptions): TopBar {
   const title = h('div', { class: 'nav-title', role: 'heading', 'aria-level': '1' }, opts.title ?? '')
   const fill = h('span', { class: 'progress-fill' })
-  const progress = h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': '0', hidden: true }, fill)
-  const leading = opts.back
+  // そら's paw walks along the bar as you go.
+  const paw = h('span', { class: 'progress-paw', 'aria-hidden': 'true' }, svg(icons.pawFilled))
+  const progress = h(
+    'div',
+    { class: 'progress', role: 'progressbar', 'aria-valuemin': '0', hidden: true },
+    h('span', { class: 'progress-track' }, fill),
+    paw,
+  )
+  const leading = opts.leading
+    ? opts.leading
+    : opts.back
     ? h(
         'button',
         { class: 'nav-back', 'data-testid': 'close', 'aria-label': `${opts.back.label}にもどる`, onclick: opts.back.onClick },
@@ -159,7 +170,9 @@ export function topBar(opts: TopBarOptions): TopBar {
       progress.setAttribute('aria-valuemax', String(total))
       progress.setAttribute('aria-valuenow', String(done))
       progress.setAttribute('aria-label', `${done} / ${total}`)
-      fill.style.transform = `scaleX(${total ? Math.min(1, done / total) : 0})`
+      const p = total ? Math.min(1, done / total) : 0
+      fill.style.transform = `scaleX(${p})`
+      progress.style.setProperty('--p', String(p))
     },
   }
 }

@@ -114,21 +114,52 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .btn.nav-text { width: auto; min-height: var(--tap); padding: 0 8px; font-weight: 600; }
 
 .progress {
+  position: relative;
+  height: 14px;
+  margin: var(--s-1) 7px 0;
+}
+.progress[hidden] { display: none; }
+.progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 5px;
   height: 4px;
-  margin-top: var(--s-1);
   border-radius: var(--r-pill);
   background: rgba(255, 250, 242, 0.22);
   overflow: hidden;
 }
-.progress[hidden] { display: none; }
 .progress-fill {
   display: block;
   height: 100%;
-  background: var(--on-wood);
+  background: var(--sora-cream);
   border-radius: inherit;
   transform-origin: left;
   transform: scaleX(0);
   transition: transform 0.45s var(--ease-out);
+}
+/* そら's paw marks how far you are. */
+.progress-paw {
+  position: absolute;
+  top: -2px;
+  left: calc(var(--p, 0) * 100%);
+  width: 17px;
+  height: 17px;
+  margin-left: -6px;
+  color: var(--sora-white);
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.45));
+  transition: left 0.45s var(--ease-out);
+}
+.progress-paw svg { display: block; width: 100%; height: 100%; }
+
+/* そら on the home bar, in place of a back button. */
+.nav-avatar {
+  display: block;
+  width: 34px;
+  height: 34px;
+  margin: 5px 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--sora-cream), 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
 .lesson-title {
@@ -350,8 +381,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .tile.dragging { z-index: 10; }
 .tile.dragging .paper { box-shadow: 0 0 0 3px var(--red), var(--shadow-lift); }
 .tile.drop-target .paper { box-shadow: 0 0 0 3px var(--bell), var(--shadow-lift); transform: scale(1.03); }
-.tile.matched { opacity: 0.5; }
-.tile.matched .paper { box-shadow: 0 0 0 3px var(--success), var(--shadow-paper); }
+.tile.matched .paper { background-color: var(--success-tint); box-shadow: 0 0 0 3px var(--success), var(--shadow-paper); }
+.tile.matched .face { opacity: 0.6; }
 .tile .tick { display: none; position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; color: var(--success); background: #fff; border-radius: 50%; }
 .tile.matched .tick { display: block; }
 .tile.wrong .paper { box-shadow: 0 0 0 3px var(--error), var(--shadow-paper); }
@@ -376,7 +407,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .option .face.ja { font-size: 1.05rem; }
 .option.right .paper { box-shadow: 0 0 0 3px var(--success), var(--shadow-paper); }
 .option.wrong-pick .paper { box-shadow: 0 0 0 3px var(--error), var(--shadow-paper); }
-.option[aria-disabled='true']:not(.right):not(.wrong-pick) { opacity: 0.6; }
+.option[aria-disabled='true']:not(.right):not(.wrong-pick) .paper { background-color: var(--paper-2); box-shadow: 0 1px 2px rgba(40, 20, 5, 0.2); }
+.option[aria-disabled='true']:not(.right):not(.wrong-pick) .face { opacity: 0.55; }
 
 .feedback { display: flex; flex-direction: column; gap: var(--s-3); scroll-margin-bottom: var(--s-6); }
 .feedback:empty { display: none; }

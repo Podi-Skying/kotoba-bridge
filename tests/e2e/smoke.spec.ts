@@ -32,6 +32,7 @@ test('home shows the core controls', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'ことばブリッジ' })).toBeVisible()
   await expect(page.getByTestId('due-count')).toHaveText('0')
   await expect(page.getByTestId('home-review')).toBeDisabled()
+  await shot(page, '12-home-empty')
   await expect(page.getByTestId('home-learn')).toContainText('新しい単語（5語）')
   await expect(page.getByTestId('home-words')).toBeVisible()
 })
@@ -64,6 +65,7 @@ test('new-word flow: pairs, matching, two-way test, cards created', async ({ pag
     await page.getByTestId('next').click()
   }
   await expect(page.getByTestId('learn-finish')).toBeVisible()
+  await shot(page, '11-learn-done')
   await page.getByTestId('learn-finish').click()
   await expect(page.getByTestId('home-learn')).toContainText('今日 5/5')
   await expect(page.getByTestId('due-count')).toHaveText('0') // new cards are due tomorrow
@@ -125,6 +127,9 @@ test('screenshots for docs', async ({ page }) => {
 
   await page.getByTestId('home-words').click()
   await shot(page, '6-word-list')
+  await page.locator('.word-row').first().click()
+  await shot(page, '10-word-detail')
+  await page.getByTestId('close').click()
   await page.getByTestId('close').click()
   await page.getByTestId('settings').click()
   await shot(page, '7-settings')

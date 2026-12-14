@@ -11,7 +11,8 @@ export async function homeScreen(app: App): Promise<HTMLElement> {
   const stats = await homeStats(lesson, settings)
   const counts = boxDistribution(stats.boxes.map((c) => c.box))
   const top = Math.max(1, ...counts)
-  const bar = topBar({ title: 'ことばブリッジ', onSettings: () => app.go('settings') })
+  const avatar = h('img', { class: 'nav-avatar', src: `${import.meta.env.BASE_URL}art/sora/face.webp`, alt: '', 'aria-hidden': 'true', draggable: 'false' })
+  const bar = topBar({ title: 'ことばブリッジ', leading: avatar, onSettings: () => app.go('settings') })
 
   return h(
     'main',
