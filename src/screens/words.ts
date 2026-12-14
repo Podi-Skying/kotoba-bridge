@@ -1,3 +1,4 @@
+import { patternExampleClipId } from '../core/audio'
 import type { App } from '../app'
 import { hanzi, wordById } from '../core/content'
 import { h } from '../ui/dom'
@@ -31,10 +32,10 @@ export function wordsScreen(app: App): HTMLElement {
           h('span', { class: 'pattern-py' }, p.pinyin),
           h('span', { class: 'pattern-ja' }, p.ja),
         ),
-        p.examples.map((ex) =>
+        p.examples.map((ex, i) =>
           h(
             'button',
-            { class: 'pattern-ex', onclick: () => speak(ex.simplified), 'aria-label': `${ex.simplified} を聞く` },
+            { class: 'pattern-ex', onclick: () => speak(ex.simplified, { id: patternExampleClipId(p.id, i) }), 'aria-label': `${ex.simplified} を聞く` },
             h('span', { class: 'ex-zh' }, hanzi(ex, settings.script)),
             h('span', { class: 'ex-py' }, ex.pinyin),
             h('span', { class: 'ex-ja' }, ex.ja),
@@ -47,11 +48,11 @@ export function wordsScreen(app: App): HTMLElement {
 
 export function wordDetailScreen(app: App, id: string): HTMLElement {
   const word = wordById(app.lesson, id)
-  if (app.settings.audioAutoplay) setTimeout(() => speak(word.simplified), 150)
+  if (app.settings.audioAutoplay) setTimeout(() => speak(word.simplified, { id: word.id }), 150)
   return h(
     'main',
     { class: 'screen word' },
     topBar('', () => app.go('words'), 'back'),
-    h('section', { class: 'intro' }, pairCard(word, app.settings.script), word.example ? exampleSlip(word.example, app.settings.script) : null),
+    h('section', { class: 'intro' }, pairCard(word, app.settings.script), word.example ? exampleSlip(word.example, app.settings.script, word.id) : null),
   )
 }

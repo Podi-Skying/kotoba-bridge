@@ -2,7 +2,7 @@ import './style.css'
 import type { App } from './app'
 import { LESSON_5 } from './core/content'
 import { getSettings, requestPersistence, seedDemo } from './store'
-import { setPreferredVoice } from './ui/speech'
+import { loadAudioManifest, setPreferredVoice } from './ui/speech'
 import { homeScreen } from './screens/home'
 import { learnScreen } from './screens/learn'
 import { reviewScreen } from './screens/review'
@@ -25,6 +25,7 @@ async function start() {
     },
   }
   setPreferredVoice(app.settings.voiceURI)
+  await loadAudioManifest()
   void requestPersistence()
 
   let renderId = 0

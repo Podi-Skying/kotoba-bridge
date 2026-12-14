@@ -137,10 +137,14 @@ button { font: inherit; color: inherit; }
 .icon { display: inline-flex; width: 100%; height: 100%; }
 .icon svg { width: 100%; height: 100%; }
 
-.speak {
+.speak-row {
   position: absolute;
   right: 6px;
   bottom: 6px;
+  display: flex;
+  gap: 6px;
+}
+.speak {
   width: 34px;
   height: 34px;
   padding: 7px;
@@ -219,7 +223,9 @@ button { font: inherit; color: inherit; }
 .intro { display: flex; flex-direction: column; gap: 16px; }
 .slip { align-items: stretch; text-align: left; gap: 2px; }
 .slip-head { display: flex; justify-content: space-between; align-items: center; }
-.slip-head .speak { position: static; }
+.slip-head .speak-row, .paper.big .speak-row { position: static; }
+.paper.big .speak-row { margin-top: 6px; }
+.speak.slow { padding: 0; font-size: 18px; line-height: 34px; background: rgba(46, 125, 50, 0.12); }
 .slip-label { color: var(--red); font-weight: 800; font-size: 13px; }
 .slip-pinyin, .slip-ja { color: var(--ink-soft); font-size: 14px; }
 .slip-zh { font-family: var(--hanzi); font-size: 22px; font-weight: 600; }

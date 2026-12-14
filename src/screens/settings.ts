@@ -3,7 +3,8 @@ import { parseBackup } from '../core/backup'
 import { exportBackup, importBackup, requestPersistence, saveSettings } from '../store'
 import { h } from '../ui/dom'
 import { topBar } from '../ui/components'
-import { chineseVoices, onVoicesReady, setPreferredVoice, speak } from '../ui/speech'
+import { chineseVoices, clipCount, onVoicesReady, setPreferredVoice, speak } from '../ui/speech'
+import { voiceQualityLabel } from '../core/audio'
 
 export async function settingsScreen(app: App): Promise<HTMLElement> {
   const s = app.settings
@@ -59,7 +60,7 @@ export async function settingsScreen(app: App): Promise<HTMLElement> {
     const voices = chineseVoices()
     voiceSelect.replaceChildren(
       h('option', { value: '' }, voices.length ? '自動（中国語・普通話）' : '中国語の声が見つかりません'),
-      ...voices.map((v) => h('option', { value: v.voiceURI, selected: v.voiceURI === s.voiceURI }, `${v.name}（${v.lang}）`)),
+      ...voices.map((v) => h('option', { value: v.voiceURI, selected: v.voiceURI === s.voiceURI }, [v.name, voiceQualityLabel(v), v.lang].filter(Boolean).join('・'))),
     )
   }
   fillVoices()
@@ -124,6 +125,15 @@ export async function settingsScreen(app: App): Promise<HTMLElement> {
       h('div', { class: 'row' }, h('span', {}, '1日の新しい単語'), stepper),
       h('label', { class: 'row' }, h('span', {}, '発音を自動で再生'), autoplay),
       h('label', { class: 'row col' }, h('span', {}, '声'), voiceSelect),
+      h(
+        'p',
+        { class: 'small', 'data-testid': 'voice-tip' },
+        clipCount() > 0
+          ? `録音済みの音声（${clipCount()}件）がある単語と例文は、その音声で再生します。ほかはここで選んだ声を使います。`
+          : 'ここで選んだ声で読み上げます。',
+        h('br'),
+        'もっと自然な声にするには：iPhoneの「設定」→「アクセシビリティ」→「読み上げコンテンツ」→「声」→「中国語」で、「拡張」または「プレミアム」の声をダウンロードしてください。',
+      ),
     ),
     h(
       'section',
@@ -140,7 +150,7 @@ export async function settingsScreen(app: App): Promise<HTMLElement> {
       h(
         'p',
         {},
-        '学習の記録はこの iPhone のブラウザの中だけに保存されます。ホーム画面のアイコンを削除したり、Safari のWebサイトデータを消去したりすると、記録も消えます。ときどき「バックアップ」で記録を書き出してください。',
+        '学習の記録はこの iPhone のブラウザの中だけに保存されます。ホーム画面のアイコンを削除したり、Safari のWebサイトデータを消去したりすると、記録も消えます。ときどき「書き出す」で記録を保存してください。',
       ),
       h('p', { class: 'small' }, persisted ? '保存領域：保護されています。' : '保存領域：ブラウザが必要に応じて削除する可能性があります。'),
     ),

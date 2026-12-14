@@ -1,6 +1,7 @@
 import { h, icons, svg, type Child } from './dom'
 import { speak } from './speech'
 import { hanzi, type Example, type Script, type Word } from '../core/content'
+import { exampleClipId, wordClipId } from '../core/audio'
 import type { SkillType } from '../core/practice'
 
 export type Hole = 'left' | 'right' | 'none'
@@ -47,19 +48,41 @@ export function directionBadge(skill: SkillType) {
   )
 }
 
-export function speakButton(text: string, label = '発音を聞く') {
+export function speakButton(text: string, id?: string, label = '発音を聞く') {
   return h(
     'button',
     {
       class: 'speak',
       'aria-label': label,
+      'data-testid': 'speak',
       onclick: (e: Event) => {
         e.stopPropagation()
-        speak(text)
+        speak(text, { id })
       },
     },
     svg(icons.speaker),
   )
+}
+
+/** Plays the slow clip (or the device voice, slowed down). */
+export function slowButton(text: string, id?: string, label = 'ゆっくり聞く') {
+  return h(
+    'button',
+    {
+      class: 'speak slow',
+      'aria-label': label,
+      'data-testid': 'speak-slow',
+      onclick: (e: Event) => {
+        e.stopPropagation()
+        speak(text, { id, slow: true })
+      },
+    },
+    h('span', { 'aria-hidden': 'true' }, '🐢'),
+  )
+}
+
+function speakControls(text: string, id: string, label: string) {
+  return h('div', { class: 'speak-row' }, slowButton(text, id), speakButton(text, id, label))
 }
 
 /** The pair: 中文 on the left, 日本語 on the right, arrows between. */
@@ -67,13 +90,13 @@ export function pairCard(word: Word, script: Script, withSpeaker = true) {
   return h(
     'div',
     { class: 'pair', 'data-testid': 'pair-card' },
-    paperCard('left', { class: 'big' }, chineseFace(word, script), withSpeaker ? speakButton(word.simplified) : null),
+    paperCard('left', { class: 'big' }, chineseFace(word, script), withSpeaker ? speakControls(word.simplified, wordClipId(word.id), '発音を聞く') : null),
     arrowStrip(),
     paperCard('right', { class: 'big' }, japaneseFace(word.ja)),
   )
 }
 
-export function exampleSlip(ex: Example, script: Script) {
+export function exampleSlip(ex: Example, script: Script, wordId: string) {
   return paperCard(
     'none',
     { class: 'slip' },
@@ -81,7 +104,7 @@ export function exampleSlip(ex: Example, script: Script) {
       'div',
       { class: 'slip-head' },
       h('span', { class: 'slip-label' }, '例文'),
-      speakButton(ex.simplified, '例文を聞く'),
+      speakControls(ex.simplified, exampleClipId(wordId), '例文を聞く'),
     ),
     h('div', { class: 'slip-pinyin' }, ex.pinyin),
     h('div', { class: 'slip-zh', lang: script === 'simplified' ? 'zh-Hans' : 'zh-Hant' }, hanzi(ex, script)),

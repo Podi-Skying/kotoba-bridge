@@ -52,7 +52,7 @@ export function matchingView(app: App, wordIds: string[], onComplete: () => void
   function tap(tile: Tile) {
     const out = game.tap(tile)
     if (out.kind === 'matched') {
-      speak(wordById(app.lesson, out.wordId).simplified)
+      speak(wordById(app.lesson, out.wordId).simplified, { id: out.wordId })
       if (game.isComplete) {
         doneSlot.replaceChildren(button('テストへ進む', onComplete, { tone: 'red', 'data-testid': 'matching-done' }))
       }

@@ -47,12 +47,12 @@ export async function learnScreen(app: App): Promise<HTMLElement> {
         'section',
         { class: 'intro' },
         pairCard(word, app.settings.script),
-        word.example ? exampleSlip(word.example, app.settings.script) : null,
+        word.example ? exampleSlip(word.example, app.settings.script, word.id) : null,
         button(last ? 'マッチングへ' : '次の単語', () => (last ? matching() : intro(i + 1)), { tone: 'red', 'data-testid': 'learn-next' }),
       ),
       `① 覚える ${i + 1}/${wordIds.length}`,
     )
-    if (app.settings.audioAutoplay) speak(word.simplified)
+    if (app.settings.audioAutoplay) speak(word.simplified, { id: word.id })
   }
 
   function matching() {

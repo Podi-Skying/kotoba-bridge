@@ -128,3 +128,38 @@ async function correctId(page: Page): Promise<string> {
   // Wait for the next question: the previous one is marked data-answered.
   return page.locator('.choice:not([data-answered])').getAttribute('data-answer') as Promise<string>
 }
+
+test.describe('pronunciation clips', () => {
+  // Block the service worker so page.route sees the audio requests.
+  test.use({ serviceWorkers: 'block' })
+
+  test('plays a listed clip, slow clip on 🐢, device voice otherwise', async ({ page }) => {
+    await page.route('**/audio/manifest.json', (r) =>
+      r.fulfill({ json: { version: 1, clips: { 'L05-W01': { source: 'tts' }, 'L05-W01-slow': { source: 'human' } } } }),
+    )
+    const requested: string[] = []
+    await page.route('**/audio/zh/*.mp3', (r) => {
+      requested.push(new URL(r.request().url()).pathname)
+      return r.fulfill({ path: 'tests/fixtures/tone.mp3', contentType: 'audio/mpeg' })
+    })
+    await page.goto('./#/word/L05-W01')
+    const card = page.getByTestId('pair-card')
+    await card.getByTestId('speak').click()
+    await expect.poll(() => requested.some((p) => p.endsWith('/audio/zh/L05-W01.mp3'))).toBe(true)
+    await card.getByTestId('speak-slow').click()
+    await expect.poll(() => requested.some((p) => p.endsWith('/audio/zh/L05-W01-slow.mp3'))).toBe(true)
+
+    // L05-W02 has no clip: no mp3 request, the device voice is used instead.
+    const before = requested.length
+    await page.goto('./#/word/L05-W02')
+    await page.getByTestId('pair-card').getByTestId('speak').click()
+    await page.waitForTimeout(300)
+    expect(requested.length).toBe(before)
+  })
+
+  test('settings shows the voice download tip', async ({ page }) => {
+    await page.goto('./#/settings')
+    await expect(page.getByTestId('voice-tip')).toContainText('読み上げコンテンツ')
+    await expect(page.getByTestId('voice-tip')).toContainText('プレミアム')
+  })
+})

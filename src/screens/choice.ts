@@ -37,7 +37,7 @@ export function choiceView(app: App, q: ChoiceQuestion, isPractice: boolean, onN
     if (zhToJa) right.replaceChildren(japaneseFace(word.ja))
     else left.replaceChildren(chineseFace(word, settings.script))
     ;(zhToJa ? right : left).classList.add(correct ? 'ok' : 'ng')
-    if (!zhToJa || !correct) speak(word.simplified)
+    if (!zhToJa || !correct) speak(word.simplified, { id: word.id })
     const answerText = zhToJa ? word.ja : hanzi(word, settings.script)
     feedback.replaceChildren(
       h('div', { class: `verdict ${correct ? 'ok' : 'ng'}`, 'data-testid': 'verdict' }, correct ? '正解！' : `残念… 正解は「${answerText}」`),
@@ -59,7 +59,7 @@ export function choiceView(app: App, q: ChoiceQuestion, isPractice: boolean, onN
     return el
   })
 
-  if (zhToJa && settings.audioAutoplay) setTimeout(() => speak(word.simplified), 150)
+  if (zhToJa && settings.audioAutoplay) setTimeout(() => speak(word.simplified, { id: word.id }), 150)
 
   const section: HTMLElement = h(
     'section',
