@@ -31,6 +31,11 @@ export async function loadAudioManifest() {
   }
 }
 
+/** URL of a pre-made clip, or null when there is none. */
+export function clipUrl(id: string, slow = false): string | null {
+  return resolveClip(manifest, id, slow, import.meta.env.BASE_URL)
+}
+
 export function clipCount(): number {
   return Object.keys(manifest.clips).length
 }

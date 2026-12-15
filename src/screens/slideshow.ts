@@ -17,7 +17,9 @@ import { allCards, allLogs } from '../store'
 import { h, icons, svg } from '../ui/dom'
 import { chineseFace, japaneseFace, listRow, listSection, paperCard, rubyText, segmented, toggle, topBar } from '../ui/components'
 import { enterFrom, horizontalPager, reducedMotion, spring } from '../ui/motion'
-import { playSpeech, stopSpeech } from '../ui/speech'
+import { clipUrl, playSpeech, stopSpeech } from '../ui/speech'
+import { canBuildTrack, TrackPlayer } from '../ui/trackPlayer'
+import { wordClipId } from '../core/audio'
 import { soraImage } from '../ui/sora'
 
 const PREFS_KEY = 'kb-slideshow'
@@ -39,6 +41,9 @@ function savePrefs(p: SlideshowPrefs) {
 }
 
 const FACE_LABEL: Record<SlideFace, string> = { 'word-zh': '単語', 'word-ja': '意味', 'ex-zh': '例文', 'ex-ja': '例文の意味' }
+
+/** What the screen drives: the background-safe file player, or the clip-by-clip runner. */
+type Player = Pick<SlideshowRunner, 'play' | 'pause' | 'toggle' | 'next' | 'prev' | 'prevWord' | 'seek' | 'showCurrent' | 'stop'> & { readonly state: RunnerState }
 
 // Only one player at a time; a new screen (or leaving) ends the old one.
 let cleanup: (() => void) | null = null
@@ -73,11 +78,13 @@ export async function slideshowScreen(app: App): Promise<HTMLElement> {
   const optionsBtn = ctrl('sliders', '再生の設定', 'ss-options', () => openSheet(), 'small')
   const controls = h('div', { class: 'ss-controls' }, shuffleBtn, prevBtn, playBtn, nextBtn, optionsBtn)
   const ended = h('p', { class: 'ss-ended', 'data-testid': 'ss-ended', hidden: true })
-  const note = h('p', { class: 'ss-note' }, '聞き流しは復習にはカウントされません')
+  const preparing = h('p', { class: 'ss-preparing', 'data-testid': 'ss-preparing', role: 'status', hidden: true }, 'じゅんびちゅう…')
+  const note = h('p', { class: 'ss-note', 'data-testid': 'ss-note' }, '聞き流しは復習にはカウントされません')
   const body = h('div', { class: 'body' })
   root.append(bar.el, body)
 
-  let runner: SlideshowRunner | null = null
+  let runner: Player | null = null
+  let track: TrackPlayer | null = null
   let words: Word[] = []
   let shownFace: SlideFace | null = null
   let shownWord = ''
@@ -173,7 +180,8 @@ export async function slideshowScreen(app: App): Promise<HTMLElement> {
 
   // ---------------------------------------------------------------- state
 
-  function onState(s: RunnerState) {
+  function onState(s: RunnerState & { preparing?: boolean }) {
+    preparing.hidden = !s.preparing
     playBtn.replaceChildren(svg(s.playing ? icons.pause : icons.play))
     playBtn.setAttribute('aria-label', s.playing ? '一時停止' : '再生')
     playBtn.dataset.playing = String(s.playing)
@@ -181,13 +189,15 @@ export async function slideshowScreen(app: App): Promise<HTMLElement> {
     nextBtn.disabled = s.wordIndex + 1 >= s.total
     ended.hidden = !s.ended
     ended.textContent = s.ended === 'sleep' ? 'タイマーで止まりました。おつかれさま。' : s.ended === 'done' ? '最後まで再生しました。' : ''
-    if (s.playing) void keepAwake()
+    if (s.playing && document.visibilityState === 'visible') void keepAwake()
     else void releaseAwake()
     if ('mediaSession' in navigator) navigator.mediaSession.playbackState = s.playing ? 'playing' : 'paused'
   }
 
   function build(startWordId?: string) {
     runner?.stop()
+    track?.audio.remove()
+    track = null
     const ids = playlist(wordsInRange(lesson, cards, logs, prefs.range, new Date()), prefs.shuffle)
     words = ids.map((id) => wordById(lesson, id))
     shuffleBtn.setAttribute('aria-pressed', String(prefs.shuffle))
@@ -208,20 +218,58 @@ export async function slideshowScreen(app: App): Promise<HTMLElement> {
       )
       return
     }
-    runner = new SlideshowRunner(words, prefs, {
+    const start = startWordId ? words.findIndex((w) => w.id === startWordId) : -1
+    // One continuous file keeps playing in the background; it needs every word's clips.
+    const fileMode = canBuildTrack() && words.every((w) => clipUrl(wordClipId(w.id)))
+    if (fileMode) {
+      const t = new TrackPlayer(words, prefs, { show, onState, onPosition })
+      track = t
+      runner = t
+      root.append(t.audio)
+      // No decoder or clips not reachable: fall back to clip-by-clip playback.
+      void t.firstChunk().then((ok) => {
+        if (ok || runner !== t) return
+        const at = t.state.wordIndex
+        t.stop()
+        t.audio.remove()
+        track = null
+        useRunner(at)
+      })
+    } else {
+      useRunner(-1)
+    }
+    // Keep the learner's place after changing a setting.
+    if (start > 0) runner!.seek(start)
+    body.replaceChildren(stage, controls, preparing, ended, note)
+    note.textContent = fileMode ? '聞き流しは復習にはカウントされません。ほかのアプリに切りかえても、画面をロックしても再生が続きます。' : '聞き流しは復習にはカウントされません'
+    runner!.showCurrent()
+    onState(runner!.state)
+  }
+
+  function useRunner(at: number) {
+    const r = new SlideshowRunner(words, prefs, {
       show,
       play: (cue) => playSpeech(cue.text, { id: cue.clipId, slow: cue.slow, lang: cue.lang }),
       cancel: stopSpeech,
-      wait: (ms) => new Promise((r) => setTimeout(r, ms)),
+      wait: (ms) => new Promise((res) => setTimeout(res, ms)),
       now: () => Date.now(),
       onState,
     })
-    const start = startWordId ? words.findIndex((w) => w.id === startWordId) : -1
-    // Keep the learner's place after changing a setting.
-    if (start > 0) runner.seek(start)
-    body.replaceChildren(stage, controls, ended, note)
-    runner.showCurrent()
-    onState(runner.state)
+    runner = r
+    if (at > 0) r.seek(at)
+    if (at >= 0) {
+      note.textContent = '聞き流しは復習にはカウントされません'
+      onState(r.state)
+    }
+  }
+
+  function onPosition(position: number, duration: number) {
+    if (!('mediaSession' in navigator) || !navigator.mediaSession.setPositionState || !(duration > 0)) return
+    try {
+      navigator.mediaSession.setPositionState({ duration, position: Math.min(position, duration), playbackRate: 1 })
+    } catch {
+      // Not supported here.
+    }
   }
 
   function setPrefs(patch: Partial<SlideshowPrefs>) {
@@ -343,6 +391,9 @@ export async function slideshowScreen(app: App): Promise<HTMLElement> {
     ['pause', () => runner?.pause()],
     ['nexttrack', () => runner?.next()],
     ['previoustrack', () => runner?.prev()],
+    ['seekto', ((d: MediaSessionActionDetails) => d.seekTime != null && track?.seekTo(d.seekTime)) as unknown as () => void],
+    ['seekbackward', () => track?.seekTo(track.audio.currentTime - 10)],
+    ['seekforward', () => track?.seekTo(track.audio.currentTime + 10)],
   ]
   for (const [a, fn] of actions) {
     try {
@@ -352,8 +403,15 @@ export async function slideshowScreen(app: App): Promise<HTMLElement> {
     }
   }
 
-  // In the background the timers stop: pause cleanly instead of half-playing.
-  const onVisibility = () => document.visibilityState === 'hidden' && runner?.pause()
+  // The file player keeps going in the background (only the screen lock is
+  // let go). The clip-by-clip runner relies on timers that iOS stops there,
+  // so it pauses cleanly instead of half-playing.
+  const onVisibility = () => {
+    if (document.visibilityState === 'hidden') {
+      if (track) void releaseAwake()
+      else runner?.pause()
+    } else if (runner?.state.playing) void keepAwake()
+  }
   document.addEventListener('visibilitychange', onVisibility)
   const onLeave = () => {
     if (!location.hash.startsWith('#/slideshow')) cleanup?.()
@@ -362,6 +420,7 @@ export async function slideshowScreen(app: App): Promise<HTMLElement> {
   cleanup = () => {
     cleanup = null
     runner?.stop()
+    track?.audio.remove()
     stopSpeech()
     void releaseAwake()
     document.removeEventListener('visibilitychange', onVisibility)
