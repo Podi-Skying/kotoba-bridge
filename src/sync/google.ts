@@ -13,9 +13,10 @@
 /**
  * The OAuth client of this site. A client ID is public by design (it is sent to every browser); only
  * the origins and redirect addresses listed in Google Cloud can use it. VITE_GOOGLE_CLIENT_ID
- * overrides it at build time. (Shared with Polyglot Lab: same Google Cloud project.)
+ * overrides it at build time. (Its own client, "Kotoba Bridge Web Client", in the same Google Cloud
+ * project as Polyglot Lab. Only the client ID is used: this sign-in flow needs no client secret.)
  */
-const DEFAULT_CLIENT_ID = "108117255303-mocosdsueuj4umq9qknin28gi76bdvkm.apps.googleusercontent.com";
+const DEFAULT_CLIENT_ID = "108117255303-ogt6g5qirfjgf33ctqafrm2odl06lc86.apps.googleusercontent.com";
 export const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) || DEFAULT_CLIENT_ID;
 export const syncAvailable = () => GOOGLE_CLIENT_ID.length > 0;
 
