@@ -13,7 +13,14 @@ import { reducedMotion } from '../ui/motion'
  * zhToJa: Chinese card on the left, "?" on the right, red arrow.
  * jaToZh: "?" on the left, Japanese card on the right, blue arrow.
  */
-export function choiceView(app: App, q: ChoiceQuestion, isPractice: boolean, onNext: (correct: boolean) => void): HTMLElement {
+export function choiceView(
+  app: App,
+  q: ChoiceQuestion,
+  isPractice: boolean,
+  onNext: (correct: boolean) => void,
+  /** Offered after a wrong pick: take the answer back (a mis-tap); the card returns tomorrow. */
+  onUndo?: () => void,
+): HTMLElement {
   const { lesson, settings } = app
   const word = wordById(lesson, q.wordId)
   const zhToJa = q.skill === 'zhToJa'
@@ -53,6 +60,13 @@ export function choiceView(app: App, q: ChoiceQuestion, isPractice: boolean, onN
         h('div', { class: `verdict ${correct ? 'ok' : 'ng'}`, 'data-testid': 'verdict' }, correct ? '正解！' : `残念… 正解は「${answerText}」`),
       ),
       button('次へ', () => onNext(correct), { tone: 'blue', 'data-testid': 'next' }),
+      !correct && onUndo
+        ? h(
+            'button',
+            { class: 'btn plain undo', 'data-testid': 'undo', onclick: onUndo },
+            '押しまちがえた？ 取り消して明日もう一度',
+          )
+        : '',
     )
     // Bring the 次へ button into view only when it is below the fold.
     requestAnimationFrame(() => {

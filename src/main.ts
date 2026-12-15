@@ -8,6 +8,7 @@ import { learnScreen } from './screens/learn'
 import { reviewScreen } from './screens/review'
 import { wordDetailScreen, wordsScreen } from './screens/words'
 import { slideshowScreen } from './screens/slideshow'
+import { statsScreen } from './screens/stats'
 import { settingsScreen, voiceScreen } from './screens/settings'
 import { setSoundsEnabled } from './ui/sound'
 import { enterFrom } from './ui/motion'
@@ -53,10 +54,13 @@ async function start() {
         screen = await reviewScreen(app)
         break
       case 'words':
-        screen = wordsScreen(app)
+        screen = await wordsScreen(app)
         break
       case 'word':
-        screen = wordDetailScreen(app, arg)
+        screen = await wordDetailScreen(app, arg)
+        break
+      case 'stats':
+        screen = await statsScreen(app)
         break
       case 'slideshow':
         screen = await slideshowScreen(app)

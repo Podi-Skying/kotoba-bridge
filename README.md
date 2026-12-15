@@ -72,6 +72,10 @@ The 🐢 button plays the slow clip, or the device voice at a slow rate.
 3. To fix a misread character, add SSML for that clip id to `scripts/audio-overrides.json`.
 4. The slideshow (自動再生) also reads each Japanese meaning. Those clips live in `public/audio/ja/` (ids ending in `-ja`) and are made with `npm run audio:gen -- --lang ja` (default voice `ja-JP-NanamiNeural`, `AZURE_SPEECH_VOICE_JA` to change it; no slow clips).
 
+### Calendar reminders
+
+`public/calendar/reminder-HHMM.ics` holds one daily calendar reminder for each time the app offers (every 30 minutes). They are plain files, so iPhone Calendar can open them from Safari. After changing the text in `src/core/ics.ts`, run `node scripts/gen-ics.mjs` (Node 23.6 or later, which runs TypeScript directly).
+
 ### Human recordings
 
 1. `npm run audio:sheet` writes `docs/recording-sheet.md` (and `.csv`) with the file name for each line.

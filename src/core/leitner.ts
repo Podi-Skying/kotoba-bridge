@@ -64,11 +64,11 @@ export function shuffled<T>(items: readonly T[], random: () => number = Math.ran
   return a
 }
 
-/** Cards due today or earlier, excluding cards answered today, shuffled. */
-export function dueCards<T extends CardState>(cards: readonly T[], now: Date, random?: () => number): T[] {
+/** Cards due today or earlier, excluding cards answered today and resting (suspended) cards, shuffled. */
+export function dueCards<T extends CardState & { suspended?: boolean }>(cards: readonly T[], now: Date, random?: () => number): T[] {
   const today = dayOf(now)
   return shuffled(
-    cards.filter((c) => compareDays(c.dueDay, today) <= 0 && c.lastAnsweredDay !== today),
+    cards.filter((c) => !c.suspended && compareDays(c.dueDay, today) <= 0 && c.lastAnsweredDay !== today),
     random,
   )
 }

@@ -7,6 +7,13 @@ import { chevron, listRow, listSection, rowIcon, segmented, stepper, toggle, top
 import { chineseVoices, clipCount, onVoicesReady, setPreferredVoice, speak } from '../ui/speech'
 import { setSoundsEnabled } from '../ui/sound'
 import { accountSection } from './account'
+import { allCards, allLogs } from '../store'
+import { pickReminder } from '../data/reminders'
+import { reminderContext } from '../core/reminderContext'
+import { loadReminderPrefs, saveReminderPrefs } from '../core/reminderPrefs'
+import { icsFileName, REMINDER_TIMES } from '../core/ics'
+import { updateBadge } from '../ui/reminder'
+import { dueCards } from '../core/leitner'
 
 /** Settings as an iOS grouped list on paper. */
 export async function settingsScreen(app: App): Promise<HTMLElement> {
@@ -67,6 +74,9 @@ export async function settingsScreen(app: App): Promise<HTMLElement> {
   onVoicesReady(showVoice)
 
   const persisted = await requestPersistence()
+  // Everything async happens before the account section is made: it stops
+  // listening to the sync if it is not on screen when the status changes.
+  const reminders = await reminderSection(app)
   const bar = topBar({ title: '設定', back: { label: 'ホーム', onClick: () => app.go('') } })
 
   return h(
@@ -120,6 +130,7 @@ export async function settingsScreen(app: App): Promise<HTMLElement> {
         'もっと自然な声にするには：iPhoneの「設定」→「アクセシビリティ」→「読み上げコンテンツ」→「声」→「中国語」で「拡張」か「プレミアム」の声をダウンロードしてください。',
       ),
     ),
+    reminders,
     listSection(
       '記録のバックアップ',
       [
@@ -143,6 +154,64 @@ export async function settingsScreen(app: App): Promise<HTMLElement> {
         'data-testid': 'privacy',
       }),
     ]),
+  )
+}
+
+/** リマインダー: そら's messages on the home screen, the icon badge and a daily calendar reminder. */
+async function reminderSection(app: App): Promise<HTMLElement> {
+  const prefs = loadReminderPrefs()
+  const [cards, logs] = await Promise.all([allCards(), allLogs()])
+  const ctx = reminderContext(app.lesson, cards, logs, app.settings, new Date())
+  const preview = h('span', { class: 'reminder-preview', 'data-testid': 'reminder-preview' })
+  let lastPreview: string | null = prefs.lastId
+  const showPreview = () => {
+    const m = pickReminder(ctx, lastPreview)
+    lastPreview = m.id
+    preview.textContent = m.text
+  }
+  showPreview()
+
+  const calendarLink = h(
+    'a',
+    { class: 'list-row tappable', href: '', target: '_blank', rel: 'noopener', 'data-testid': 'calendar' },
+    h('span', { class: 'list-label' }, h('span', { class: 'row-with-icon' }, rowIcon('calendar', 'red'), 'カレンダーに毎日の予定を追加')),
+    h('span', { class: 'list-accessory' }, chevron()),
+  )
+  const setLink = () => calendarLink.setAttribute('href', `${import.meta.env.BASE_URL}calendar/${icsFileName(prefs.time)}`)
+  setLink()
+
+  const time = h(
+    'select',
+    { class: 'time-select', 'aria-label': 'リマインダーの時刻', 'data-testid': 'reminder-time' },
+    REMINDER_TIMES.map((t) => h('option', { value: t, selected: t === prefs.time }, t)),
+  )
+  time.addEventListener('change', () => {
+    prefs.time = time.value
+    saveReminderPrefs({ ...loadReminderPrefs(), time: prefs.time })
+    setLink()
+  })
+
+  return listSection(
+    'リマインダー',
+    [
+      listRow('そら先生のメッセージ', toggle('そら先生のメッセージ', prefs.on, (on) => {
+        saveReminderPrefs({ ...loadReminderPrefs(), on })
+        updateBadge(on ? dueCards(cards, new Date()).length : 0)
+      }, 'reminder-on')),
+      listRow('時刻', time),
+      listRow(h('span', { class: 'reminder-preview-wrap' }, h('small', {}, 'そら先生のメッセージ（例）'), preview), h('span', { class: 'list-value' }, 'ほかの例'), {
+        onclick: showPreview,
+        'data-testid': 'reminder-next',
+      }),
+      calendarLink,
+    ],
+    h(
+      'span',
+      {},
+      'ホーム画面に出るメッセージは、今の単語や 連続日数に合わせて 毎回かわります（30種類）。ホーム画面に追加したアプリでは、アイコンに 残りの復習の数も出ます（通知を許可したとき）。',
+      h('br'),
+      'カレンダー：上のボタンを押す →「カレンダーに追加」→「完了」。毎日 えらんだ時刻に iPhone が お知らせします。時刻を変えたときは、もう一度 追加してください（古い予定は カレンダーで削除できます）。',
+    ),
   )
 }
 

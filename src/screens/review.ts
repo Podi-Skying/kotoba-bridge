@@ -3,7 +3,7 @@ import { soraLine } from '../core/sora'
 import type { App } from '../app'
 import { AnswerQueue, makeQuestion } from '../core/practice'
 import type { LearningCard } from '../core/backup'
-import { answerReview, dueToday } from '../store'
+import { answerReview, dueToday, postponeCard } from '../store'
 import { h } from '../ui/dom'
 import { button, paperCard, topBar } from '../ui/components'
 import { choiceView } from './choice'
@@ -36,6 +36,11 @@ export async function reviewScreen(app: App): Promise<HTMLElement> {
       await answerReview(card, correct, entry.isPractice)
       queue.answer(correct)
       next()
+    }, entry.isPractice ? undefined : async () => {
+      // Nothing was logged: the card keeps its box and comes back tomorrow.
+      await postponeCard(card)
+      queue.skip()
+      next()
     })
     body.replaceChildren(view)
     window.scrollTo(0, 0)
@@ -47,6 +52,7 @@ export async function reviewScreen(app: App): Promise<HTMLElement> {
   function summary() {
     const total = queue.scheduledCount
     const missed = queue.missedFirstTime.size
+    const skipped = queue.skipped.size
     bar.setTitle(total ? '復習 完了' : '復習')
     bar.setProgress(total, total)
     body.replaceChildren(
@@ -55,8 +61,9 @@ export async function reviewScreen(app: App): Promise<HTMLElement> {
         { class: `summary ${total ? '' : 'empty-state'}` },
         h('h2', {}, total ? '復習完了！' : '今日の復習はありません'),
         total ? soraSays('reviewDone') : [soraImage('sleep', { withPlaceholder: false }), h('p', { role: 'status' }, soraLine('reviewEmpty'))],
-        total ? h('p', { class: 'score' }, `${total}枚中 ${total - missed}枚 正解`) : null,
+        total ? h('p', { class: 'score' }, `${total - skipped}枚中 ${total - skipped - missed}枚 正解`) : null,
         missed ? h('p', {}, `間違えた${missed}枚は1つ下のボックスに戻り、明日もう一度出てきます。`) : null,
+        skipped ? h('p', {}, `取り消した${skipped}枚は ボックスそのままで、明日もう一度出てきます。`) : null,
         button('ホームへ', () => app.go(''), { tone: 'blue', 'data-testid': 'review-finish' }),
       ),
     )

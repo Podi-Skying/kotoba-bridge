@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//kotoba-bridge//reminder//JA
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:daily-reminder@kotoba-bridge
+DTSTAMP:20261215T000000Z
+DTSTART:20261215T233000
+DTEND:20261215T234000
+RRULE:FREQ=DAILY
+SUMMARY:ことばブリッジ：中国語の時間
+DESCRIPTION:そら先生より：今日の中国語、少しだけ やろ
+ う。復習は5分で終わるよ。\nhttps://podi-skying.github.io/kotob
+ a-bridge/
+URL:https://podi-skying.github.io/kotoba-bridge/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:ことばブリッジ：中国語の時間
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

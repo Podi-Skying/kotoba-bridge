@@ -136,6 +136,30 @@ export async function answerReview(card: LearningCard, correct: boolean, isPract
   )
 }
 
+/**
+ * A mis-tap taken back: no answer is logged and the box stays. The card
+ * comes back tomorrow, so the answer just seen cannot move it up today.
+ */
+export async function postponeCard(card: LearningCard, now = new Date()) {
+  const d = await db()
+  const current = (await d.get('cards', card.id)) ?? card
+  const today = dayOf(now)
+  await d.put('cards', { ...current, dueDay: addDays(today, 1), lastAnsweredDay: today, updatedAt: now.toISOString() })
+  changed()
+}
+
+/** Rests a card (Anki's "suspend") or wakes it up. A woken card is due again today if it was due. */
+export async function setSuspended(id: string, suspended: boolean, now = new Date()) {
+  const d = await db()
+  const card = await d.get('cards', id)
+  if (!card) return
+  const next: LearningCard = { ...card, updatedAt: now.toISOString() }
+  if (suspended) next.suspended = true
+  else delete next.suspended
+  await d.put('cards', next)
+  changed()
+}
+
 export async function exportBackup(): Promise<Backup> {
   const d = await db()
   return makeBackup(await d.getAll('cards'), await d.getAll('logs'), await getSettings())

@@ -34,6 +34,8 @@ export default defineConfig({
         // mp3: pre-made pronunciation clips in public/audio/zh/.
         globPatterns: ['**/*.{js,css,html,json,png,svg,woff2,mp3,webp}'],
         navigateFallback: 'index.html',
+        // Calendar reminders are real files for iPhone Calendar, not app pages.
+        navigateFallbackDenylist: [/\/calendar\//],
       },
     }),
   ],

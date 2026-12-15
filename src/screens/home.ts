@@ -1,14 +1,16 @@
 import type { App } from '../app'
 import { hanzi } from '../core/content'
 import { boxDistribution } from '../core/practice'
-import { homeStats } from '../store'
+import { allLogs, homeStats } from '../store'
+import { reminderBanner, updateBadge } from '../ui/reminder'
 import { h, icons, svg } from '../ui/dom'
 import { button, paperCard, topBar } from '../ui/components'
 import { soraImage } from '../ui/sora'
 
 export async function homeScreen(app: App): Promise<HTMLElement> {
   const { lesson, settings } = app
-  const stats = await homeStats(lesson, settings)
+  const [stats, logs] = await Promise.all([homeStats(lesson, settings), allLogs()])
+  updateBadge(stats.due)
   const counts = boxDistribution(stats.boxes.map((c) => c.box))
   const top = Math.max(1, ...counts)
   const avatar = h('img', { class: 'nav-avatar', src: `${import.meta.env.BASE_URL}art/sora/face.webp`, alt: '', 'aria-hidden': 'true', draggable: 'false' })
@@ -19,6 +21,7 @@ export async function homeScreen(app: App): Promise<HTMLElement> {
     { class: 'screen home' },
     bar.el,
     h('p', { class: 'lesson-title' }, `第${lesson.lesson}課　${hanzi(lesson.title, settings.script)}`),
+    reminderBanner(app, stats.boxes, logs),
     paperCard(
       'left',
       { class: 'due-card' },
@@ -61,6 +64,11 @@ export async function homeScreen(app: App): Promise<HTMLElement> {
         ),
       ),
     ),
-    h('button', { class: 'btn secondary', 'data-testid': 'home-words', onclick: () => app.go('words') }, svg(icons.book), '単語リスト・文法'),
+    h(
+      'div',
+      { class: 'home-row' },
+      h('button', { class: 'btn secondary', 'data-testid': 'home-words', onclick: () => app.go('words') }, svg(icons.book), '単語・文法'),
+      h('button', { class: 'btn secondary', 'data-testid': 'home-stats', onclick: () => app.go('stats') }, svg(icons.chart), '学習の記録'),
+    ),
   )
 }

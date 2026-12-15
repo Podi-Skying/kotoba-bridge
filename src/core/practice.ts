@@ -150,6 +150,17 @@ export class AnswerQueue<T> {
     }
     return entry
   }
+
+  /** Items taken back after a mis-tap: no box change, asked again tomorrow. */
+  readonly skipped = new Set<string>()
+
+  /** Moves past the current item without counting an answer (a mis-tap taken back). */
+  skip(): void {
+    const entry = this.current
+    if (!entry) return
+    this.position += 1
+    this.skipped.add(this.key(entry.item))
+  }
 }
 
 // ---------------------------------------------------------------- planning

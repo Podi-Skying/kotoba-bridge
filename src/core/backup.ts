@@ -11,6 +11,8 @@ export interface LearningCard extends CardState {
   createdDay: string
   /** When this card was last written (ISO). Google sync keeps the newer copy. */
   updatedAt?: string
+  /** Resting: left out of reviews until the learner wakes it up (Anki's "suspend"). */
+  suspended?: boolean
 }
 
 export interface ReviewLog {
@@ -94,6 +96,7 @@ export function parseBackup(text: string): Backup {
     if (c.lastAnsweredDay && isValidDay(c.lastAnsweredDay)) card.lastAnsweredDay = c.lastAnsweredDay
     if (c.lapsedFromBox !== undefined) card.lapsedFromBox = clampBox(Number(c.lapsedFromBox))
     if (typeof c.updatedAt === 'string') card.updatedAt = c.updatedAt
+    if (c.suspended === true) card.suspended = true
     return card
   })
   const s = { ...DEFAULT_SETTINGS, ...(b.settings ?? {}) }
