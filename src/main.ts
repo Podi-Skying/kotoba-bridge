@@ -4,7 +4,7 @@ import './style.css'
 import type { App } from './app'
 import { LESSON_5 } from './core/content'
 import { refreshLesson } from './userLesson'
-import { getSettings, requestPersistence, seedDemo } from './store'
+import { getSettings, requestPersistence, seedDemo, seedDemoMany } from './store'
 import { loadAudioManifest, setPreferredVoice } from './ui/speech'
 import { homeScreen } from './screens/home'
 import { learnScreen } from './screens/learn'
@@ -17,15 +17,19 @@ import { stopRecordingPlayback } from './ui/recordPanel'
 import { settingsScreen, voiceScreen } from './screens/settings'
 import { setSoundsEnabled } from './ui/sound'
 import { enterFrom } from './ui/motion'
+import { preventPageZoom } from './ui/noZoom'
 import { isOnboarded, welcomeScreen } from './screens/welcome'
 import { onSyncMerged, startAutoSync } from './sync/sync'
 
 const root = document.getElementById('app')!
 
 async function start() {
+  // Native-app feel from the first frame: no page pinch-zoom.
+  preventPageZoom()
   const params = new URLSearchParams(location.search)
   // Demo data for automated tests and screenshots only.
-  if (params.has('demo')) await seedDemo(LESSON_5)
+  if (params.get('demo') === 'many') await seedDemoMany(LESSON_5, Number(params.get('extra') ?? 120))
+  else if (params.has('demo')) await seedDemo(LESSON_5)
 
   const app: App = {
     lesson: LESSON_5,

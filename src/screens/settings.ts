@@ -116,6 +116,20 @@ export async function settingsScreen(app: App): Promise<HTMLElement> {
           s.dailyNewLimit = n
           await save()
         })),
+        h(
+          'div',
+          { class: 'list-row control stacked' },
+          h('span', { class: 'list-label' }, '1回の復習'),
+          segmented(
+            '1回の復習',
+            ([10, 20, 30] as const).map((n) => ({ value: String(n), label: `${n}枚`, testId: `review-round-${n}` })),
+            String(s.reviewRound),
+            async (v) => {
+              s.reviewRound = Number(v)
+              await save()
+            },
+          ),
+        ),
         listRow('発音を自動で再生', toggle('発音を自動で再生', s.audioAutoplay, async (on) => {
           s.audioAutoplay = on
           await save()

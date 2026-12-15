@@ -39,6 +39,11 @@ interface Active {
 }
 let active: Active | null = null
 
+/** True while the microphone is recording. */
+export function isRecording() {
+  return active !== null
+}
+
 /** Stops whatever is recording (page change, app in background). */
 export function stopActiveRecording() {
   active?.stop()

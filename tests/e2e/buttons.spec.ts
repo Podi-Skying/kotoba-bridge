@@ -24,7 +24,9 @@ async function audit(page: Page, screen: string): Promise<Problem[]> {
     const visible = (el: Element) => {
       const r = el.getBoundingClientRect()
       const st = getComputedStyle(el)
-      return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.display !== 'none'
+      // Rows far off screen are skipped by content-visibility: not laid out yet.
+      const shown = (el as Element & { checkVisibility?: (o: object) => boolean }).checkVisibility?.({ contentVisibilityAuto: true }) ?? true
+      return shown && r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.display !== 'none'
     }
     for (const b of document.querySelectorAll<HTMLElement>('button, a.list-row, [role="radio"]')) {
       if (!visible(b)) continue

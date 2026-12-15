@@ -34,6 +34,8 @@ export interface ReviewLog {
 export interface Settings {
   script: Script
   dailyNewLimit: number
+  /** Cards in one review round (10, 20 or 30); more are offered with 「つづける」. */
+  reviewRound: number
   audioAutoplay: boolean
   /** speechSynthesis voice URI, or '' for the default zh-CN voice. */
   voiceURI: string
@@ -46,6 +48,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   script: 'simplified',
   dailyNewLimit: 5,
+  reviewRound: 20,
   audioAutoplay: true,
   voiceURI: '',
   sounds: true,
@@ -106,6 +109,7 @@ export function parseBackup(text: string): Backup {
   const settings: Settings = {
     script: s.script === 'traditional' ? 'traditional' : 'simplified',
     dailyNewLimit: Math.min(Math.max(Math.trunc(Number(s.dailyNewLimit)) || 5, 1), 20),
+    reviewRound: [10, 20, 30].includes(Number(s.reviewRound)) ? Number(s.reviewRound) : 20,
     audioAutoplay: s.audioAutoplay !== false,
     voiceURI: typeof s.voiceURI === 'string' ? s.voiceURI : '',
     sounds: s.sounds !== false,

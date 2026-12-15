@@ -71,12 +71,21 @@ export function chineseFace(word: Word, script: Script, showPinyin = true) {
 export function japaneseFace(text: string) {
   const n = [...text].length
   // A katakana word (セントラルパーク) never breaks in the middle.
-  const parts = text.split(/([\u30a0-\u30ffー・]{2,})/).filter(Boolean)
-  return h(
-    'div',
-    { class: `face ja ${n >= 12 ? 'xlong' : n >= 7 ? 'long' : ''}`.trim(), lang: 'ja' },
-    parts.map((p) => (/^[\u30a0-\u30ffー・]{2,}$/.test(p) ? h('span', { class: 'kana-word' }, p) : p)),
-  )
+  // A very long one (インターナショナル・エアポート) may break, but only at its ・.
+  // Brackets and closing marks stay glued to their katakana word, so
+  // 「（」 never ends a line and 「）」 never starts one.
+  const KANA = /([「『（(]?[\u30a0-\u30ffー・]{2,}[」』）)。、！？]*)/
+  const parts = text.split(KANA).filter(Boolean)
+  const kana = (p: string) =>
+    p
+      .split(/(?<=・)/)
+      .map((piece) => ([...piece].length <= 12 ? h('span', { class: 'kana-word' }, piece) : piece))
+  const children = parts.flatMap((p) => (new RegExp(`^${KANA.source}$`).test(p) ? kana(p) : [p]))
+  // The longest unbreakable katakana run: the card shrinks it to fit.
+  const longest = Math.max(0, ...children.map((c) => (typeof c === 'string' ? 0 : [...(c.textContent ?? '')].length)))
+  const face = h('div', { class: `face ja ${n >= 12 ? 'xlong' : n >= 7 ? 'long' : ''}`.trim(), lang: 'ja' }, children)
+  if (longest) face.style.setProperty('--kana-len', String(longest))
+  return face
 }
 
 /** Red → over blue ←, on a white strip, like the paper-card method. */
@@ -235,11 +244,12 @@ export function pairCard(word: Word, script: Script, withSpeaker = true, foot?: 
 }
 
 /** Gives the Japanese card more room when its meaning is long and the word is short. */
-function pairBalance(word: Word, script: Script) {
+export function pairBalance(word: Word, script: Script) {
   const zh = [...hanzi(word, script)].length
   const ja = [...word.ja].length
-  if (ja >= 7 && zh <= 3) return 'ja-wide'
-  if (ja >= 7) return 'stack'
+  // Four or more hanzi with pinyin need the full width.
+  if (zh >= 4 || (ja >= 7 && zh > 3)) return 'stack'
+  if (ja >= 7) return 'ja-wide'
   return ''
 }
 

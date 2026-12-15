@@ -3,10 +3,18 @@ import type { App } from '../app'
 import { hanzi, wordById } from '../core/content'
 import type { ChoiceQuestion } from '../core/practice'
 import { h } from '../ui/dom'
-import { arrowStrip, button, chineseFace, directionBadge, japaneseFace, paperCard } from '../ui/components'
+import { arrowStrip, button, chineseFace, directionBadge, japaneseFace, pairBalance, paperCard } from '../ui/components'
 import { speak } from '../ui/speech'
 import { playCorrect, playWrong } from '../ui/sound'
 import { reducedMotion } from '../ui/motion'
+
+/** What an option shows, so two options never look alike. */
+export function optionLabel(app: App, skill: ChoiceQuestion['skill']) {
+  return (id: string) => {
+    const w = wordById(app.lesson, id)
+    return skill === 'zhToJa' ? w.ja.trim() : hanzi(w, app.settings.script)
+  }
+}
 
 /**
  * One multiple-choice question in the paper-pair look.
@@ -96,7 +104,7 @@ export function choiceView(
     // data-answer lets the automated tests pick the right option.
     { class: 'choice', 'data-answer': q.wordId },
     h('div', { class: 'badges' }, directionBadge(q.skill), isPractice ? h('span', { class: 'badge practice' }, '練習') : null),
-    h('div', { class: 'pair' }, left, arrowStrip(q.skill), right),
+    h('div', { class: `pair ${pairBalance(word, settings.script)}` }, left, arrowStrip(q.skill), right),
     h('div', { class: 'options' }, options),
     feedback,
   )

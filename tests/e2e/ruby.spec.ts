@@ -80,18 +80,22 @@ for (const script of ['simplified', 'traditional'] as const) {
 
 test('pinyin on Chinese options stays hidden until the answer', async ({ page }) => {
   await page.goto('./?demo=1#/review')
-  const options = page.locator('[data-testid^="option-"] .ruby')
+  // Only the question on screen: the one before may still be leaving.
+  const open = page.locator('.choice:not([data-answered])')
+  const options = open.locator('[data-testid^="option-"] .ruby')
   // Answer questions until one asks for the Chinese (日本語 → 中国語).
   for (let i = 0; i < 12; i++) {
-    await expect(page.locator('[data-testid^="option-"]').first()).toBeVisible()
+    await expect(open.locator('[data-testid^="option-"]').first()).toBeVisible()
     if ((await options.count()) > 0) break
-    await page.locator('[data-testid^="option-"]').first().click()
+    await open.locator('[data-testid^="option-"]').first().click()
     await page.getByTestId('next').click()
   }
   expect(await options.count()).toBeGreaterThan(0)
-  await expect(options.first().locator('.rp').first()).toBeHidden()
-  await page.locator('[data-testid^="option-"]').first().click()
-  await expect(options.first().locator('.rp').first()).toBeVisible()
+  await open.evaluate((el) => el.setAttribute('data-test-q', '1'))
+  const asked = page.locator('.choice[data-test-q]')
+  await expect(asked.locator('[data-testid^="option-"] .ruby .rp').first()).toBeHidden()
+  await asked.locator('[data-testid^="option-"]').first().click()
+  await expect(asked.locator('[data-testid^="option-"] .ruby .rp').first()).toBeVisible()
   await check(page, 2)
 })
 

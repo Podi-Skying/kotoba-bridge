@@ -6,7 +6,7 @@ import type { LearningCard } from '../core/backup'
 import { answerReview, dueToday, postponeCard } from '../store'
 import { h } from '../ui/dom'
 import { button, paperCard, topBar } from '../ui/components'
-import { choiceView } from './choice'
+import { choiceView, optionLabel } from './choice'
 import { enterFrom } from '../ui/motion'
 
 /**
@@ -15,7 +15,10 @@ import { enterFrom } from '../ui/motion'
  * changes boxes.
  */
 export async function reviewScreen(app: App): Promise<HTMLElement> {
-  const due = await dueToday()
+  const allDue = await dueToday()
+  // One round at a time (20 by default): a long list never piles up.
+  const due = allDue.slice(0, Math.max(app.settings.reviewRound || 20, 1))
+  const later = allDue.length - due.length
   const byId = new Map(due.map((c) => [c.id, c]))
   const queue = new AnswerQueue<LearningCard>(due, (c) => c.id)
   const pool = app.lesson.words.map((w) => w.id)
@@ -23,6 +26,7 @@ export async function reviewScreen(app: App): Promise<HTMLElement> {
   const root = h('main', { class: 'screen review' })
   const bar = topBar({ back: { label: 'ホーム', onClick: () => app.go('') }, onSettings: () => app.go('settings') })
   const body = h('div', { class: 'body' })
+  const leftNote = h('p', { class: 'round-note', 'data-testid': 'review-later', hidden: true })
   root.append(bar.el, body)
   let first = true
 
@@ -31,8 +35,10 @@ export async function reviewScreen(app: App): Promise<HTMLElement> {
     if (!entry) return summary()
     const card = byId.get(entry.item.id)!
     bar.setTitle(`復習 ${Math.min(queue.scheduledAnswered + 1, queue.scheduledCount)}/${queue.scheduledCount}`)
+    leftNote.textContent = later > 0 ? `このあと ${later}枚` : ''
+    leftNote.hidden = !later
     bar.setProgress(queue.scheduledAnswered, queue.scheduledCount)
-    const view = choiceView(app, makeQuestion(card.wordId, card.skill, pool), entry.isPractice, async (correct) => {
+    const view = choiceView(app, makeQuestion(card.wordId, card.skill, pool, 4, Math.random, optionLabel(app, card.skill)), entry.isPractice, async (correct) => {
       await answerReview(card, correct, entry.isPractice)
       queue.answer(correct)
       next()
@@ -42,7 +48,7 @@ export async function reviewScreen(app: App): Promise<HTMLElement> {
       queue.skip()
       next()
     })
-    body.replaceChildren(view)
+    body.replaceChildren(view, leftNote)
     window.scrollTo(0, 0)
     // Each new question slides in from the right; the first one arrives with the screen.
     if (!first) enterFrom(view, 1)
@@ -64,7 +70,15 @@ export async function reviewScreen(app: App): Promise<HTMLElement> {
         total ? h('p', { class: 'score' }, `${total - skipped}枚中 ${total - skipped - missed}枚 正解`) : null,
         missed ? h('p', {}, `間違えた${missed}枚は1つ下のボックスに戻り、明日もう一度出てきます。`) : null,
         skipped ? h('p', {}, `取り消した${skipped}枚は ボックスそのままで、明日もう一度出てきます。`) : null,
-        button('ホームへ', () => app.go(''), { tone: 'blue', 'data-testid': 'review-finish' }),
+        later > 0 ? h('p', { class: 'round-left', 'data-testid': 'review-left' }, `今日の復習は あと${later}枚。`) : null,
+        later > 0
+          ? h(
+              'div',
+              { class: 'round-actions' },
+              button(`つづける（${Math.min(later, app.settings.reviewRound || 20)}枚）`, () => app.go('review'), { tone: 'primary', 'data-testid': 'review-continue' }),
+              button('今日はここまで', () => app.go(''), { tone: 'secondary', 'data-testid': 'review-finish' }),
+            )
+          : button('ホームへ', () => app.go(''), { tone: 'blue', 'data-testid': 'review-finish' }),
       ),
     )
   }

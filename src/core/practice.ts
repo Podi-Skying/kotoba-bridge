@@ -85,8 +85,17 @@ export function makeQuestion(
   pool: readonly string[],
   optionCount = 4,
   random: () => number = Math.random,
+  /** What the learner sees for an option: two options never look the same. */
+  labelOf: (id: string) => string = (id) => id,
 ): ChoiceQuestion {
-  const distractors = [...new Set(shuffled(pool, random))].filter((id) => id !== wordId)
+  const seen = new Set([labelOf(wordId)])
+  const distractors = [...new Set(shuffled(pool, random))].filter((id) => {
+    if (id === wordId) return false
+    const label = labelOf(id)
+    if (seen.has(label)) return false
+    seen.add(label)
+    return true
+  })
   const options = shuffled([wordId, ...distractors.slice(0, Math.max(optionCount - 1, 0))], random)
   return { wordId, skill, options }
 }

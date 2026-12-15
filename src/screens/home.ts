@@ -1,3 +1,4 @@
+import { soraAvatarButton } from '../ui/soraTeacher'
 import type { App } from '../app'
 import { hanzi } from '../core/content'
 import { boxDistribution } from '../core/practice'
@@ -18,7 +19,7 @@ export async function homeScreen(app: App): Promise<HTMLElement> {
   void refreshPush({ time: loadReminderPrefs().time, days: pushSchedule(lesson, stats.boxes, settings.script, new Date()) })
   const counts = boxDistribution(stats.boxes.map((c) => c.box))
   const top = Math.max(1, ...counts)
-  const avatar = h('img', { class: 'nav-avatar', src: `${import.meta.env.BASE_URL}art/sora/face.webp`, alt: '', 'aria-hidden': 'true', draggable: 'false' })
+  const avatar = soraAvatarButton()
   const bar = topBar({ title: 'ことばブリッジ', leading: avatar, onSettings: () => app.go('settings') })
 
   // After an update: the latest note, once, on the home screen only.

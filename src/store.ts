@@ -274,3 +274,34 @@ export async function seedDemo(lesson: Lesson, now = new Date()) {
     }
   }
 }
+
+/**
+ * Stress data for tests and screenshots only (?demo=many): every textbook
+ * word due today plus `extra` own words with long meanings, all due.
+ */
+export async function seedDemoMany(lesson: Lesson, extra: number, now = new Date()) {
+  const d = await db()
+  const today = dayOf(now)
+  const words = ['图书馆', '中央公园', '国际机场', '火车站', '电影院', '大学']
+  const glosses = ['としょかん', 'セントラルパーク', 'こくさいくうこう（インターナショナル・エアポート）', 'えき', 'えいがかん', 'だいがく']
+  const pys = [['tú', 'shū', 'guǎn'], ['zhōng', 'yāng', 'gōng', 'yuán'], ['guó', 'jì', 'jī', 'chǎng'], ['huǒ', 'chē', 'zhàn'], ['diàn', 'yǐng', 'yuàn'], ['dà', 'xué']]
+  const ids = lesson.words.map((w) => w.id)
+  for (let i = 0; i < extra; i++) {
+    const k = i % words.length
+    const id = `custom-00000000-0000-4000-8000-${String(i).padStart(12, '0')}`
+    const stamp = new Date(now.getTime() - 86_400_000 * 3).toISOString()
+    await d.put('words', {
+      kind: 'custom',
+      id,
+      createdAt: stamp,
+      updatedAt: stamp,
+      word: { simplified: words[k], traditional: words[k], pinyin: pys[k].join(' '), py: pys[k], ja: glosses[k] },
+    })
+    ids.push(id)
+  }
+  for (const [i, wordId] of ids.entries()) {
+    for (const skill of SKILLS) {
+      await d.put('cards', { id: cardId(wordId, skill), wordId, skill, box: (i % 6) + 1, dueDay: today, lastAnsweredDay: addDays(today, -2), createdDay: addDays(today, -3) })
+    }
+  }
+}

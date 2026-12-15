@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "voice": {
+    "name": "ja-JP-MayuNeural",
+    "pitch": "-14%",
+    "rate": "+4%"
+  },
+  "clips": {
+    "greet-1": {
+      "source": "tts",
+      "text": "にゃ！ そらだよ。"
+    },
+    "greet-2": {
+      "source": "tts",
+      "text": "こんにちは！ きょうも いっしょに がんばろ！"
+    },
+    "cheer-1": {
+      "source": "tts",
+      "text": "すごいにゃ！"
+    },
+    "cheer-2": {
+      "source": "tts",
+      "text": "やったね！ その ちょうし！"
+    },
+    "comfort-1": {
+      "source": "tts",
+      "text": "だいじょうぶ。 また いっしょに やろう。"
+    },
+    "comfort-2": {
+      "source": "tts",
+      "text": "ゆっくりで いいんだよ。"
+    },
+    "sleepy-1": {
+      "source": "tts",
+      "text": "ふわぁ…… ちょっと ねむいにゃ。"
+    },
+    "curious-1": {
+      "source": "tts",
+      "text": "なになに？ なにを べんきょうしてるの？"
+    },
+    "curious-2": {
+      "source": "tts",
+      "text": "うーん、 つぎは どの ことばに しようかな。"
+    },
+    "english-1": {
+      "source": "tts",
+      "text": "いまね、 英語の じゅぎょうを じゅんびしてるんだ。 もうすこし まっててね！"
+    },
+    "english-2": {
+      "source": "tts",
+      "text": "これから 英語や ほかの ことばも いっしょに まなべるように なるよ。"
+    },
+    "chinese-1": {
+      "source": "tts",
+      "text": "ニーハオ！ 中国語で「こんにちは」だよ。"
+    },
+    "chinese-2": {
+      "source": "tts",
+      "text": "シエシエ！ 「ありがとう」って いみだよ。"
+    },
+    "silly-1": {
+      "source": "tts",
+      "text": "くすぐったいにゃ！"
+    },
+    "silly-2": {
+      "source": "tts",
+      "text": "はこ、 だいすき。 はいっても いい？"
+    }
+  }
+}

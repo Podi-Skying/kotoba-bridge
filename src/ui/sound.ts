@@ -8,6 +8,10 @@ export function setSoundsEnabled(on: boolean) {
   enabled = on
 }
 
+export function soundsEnabled() {
+  return enabled
+}
+
 function audio(): AudioContext | null {
   if (!enabled) return null
   try {

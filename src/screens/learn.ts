@@ -11,7 +11,7 @@ import { enterFrom, horizontalPager, spring } from '../ui/motion'
 import { soraImage } from '../ui/sora'
 import { speak } from '../ui/speech'
 import { matchingView } from './matching'
-import { choiceView } from './choice'
+import { choiceView, optionLabel } from './choice'
 
 interface TestItem {
   wordId: string
@@ -91,7 +91,7 @@ export async function learnScreen(app: App): Promise<HTMLElement> {
   function test() {
     const entry = queue.current
     if (!entry) return done()
-    const q = makeQuestion(entry.item.wordId, entry.item.skill, pool)
+    const q = makeQuestion(entry.item.wordId, entry.item.skill, pool, 4, Math.random, optionLabel(app, entry.item.skill))
     show(
       choiceView(app, q, entry.isPractice, async (correct) => {
         if (correct) {

@@ -65,6 +65,7 @@ test('add a card: auto pinyin and 繁體字, then it is studied first', async ({
 
   // 今日から学ぶ: the first new word.
   await page.goto('./#/learn')
+  await expect(page.getByRole('heading', { name: /覚える/ })).toBeVisible()
   await expect(page.getByTestId('pair-card').locator('.hanzi')).toHaveText(/喝咖啡/)
 })
 

@@ -4,7 +4,7 @@ import { MatchingGame, tileKey, type Tile } from '../core/practice'
 import { h, icons, svg } from '../ui/dom'
 import { arrowStrip, button, chineseFace, japaneseFace, paperCard } from '../ui/components'
 import { speak } from '../ui/speech'
-import { reducedMotion, spring, VelocityTracker, type SpringHandle } from '../ui/motion'
+import { enterFrom, reducedMotion, spring, VelocityTracker, type SpringHandle } from '../ui/motion'
 import { playMatch, playWrong } from '../ui/sound'
 
 /**
@@ -12,7 +12,39 @@ import { playMatch, playWrong } from '../ui/sound'
  * each side to pair them, or drag a card onto its partner. Practice only:
  * nothing here changes boxes.
  */
+/** At most this many pairs on one board; more words come on the next board. */
+export const PAIRS_PER_BOARD = 5
+
+/** Splits words into boards of at most `size`, as even as possible (7 → 4 + 3). */
+export function boardsOf<T>(items: T[], size = PAIRS_PER_BOARD): T[][] {
+  const n = Math.max(1, Math.ceil(items.length / size))
+  const out: T[][] = []
+  let at = 0
+  for (let i = 0; i < n; i++) {
+    const take = Math.ceil((items.length - at) / (n - i))
+    out.push(items.slice(at, at + take))
+    at += take
+  }
+  return out
+}
+
 export function matchingView(app: App, wordIds: string[], onComplete: () => void): HTMLElement {
+  const boards = boardsOf(wordIds)
+  const host = h('div', { class: 'matching-pages' })
+  const show = (i: number) => {
+    const last = i + 1 >= boards.length
+    const board = matchingBoard(app, boards[i], last ? onComplete : () => show(i + 1), boards.length > 1 ? `${i + 1}/${boards.length}` : undefined, last)
+    host.replaceChildren(board)
+    if (i > 0) {
+      window.scrollTo(0, 0)
+      enterFrom(board, 1)
+    }
+  }
+  show(0)
+  return host
+}
+
+function matchingBoard(app: App, wordIds: string[], onComplete: () => void, page: string | undefined, last: boolean): HTMLElement {
   const game = new MatchingGame(wordIds)
   const root = h('section', { class: 'matching' })
   const tiles = new Map<string, HTMLElement>()
@@ -65,7 +97,9 @@ export function matchingView(app: App, wordIds: string[], onComplete: () => void
       playMatch()
       speak(wordById(app.lesson, out.wordId).simplified, { id: out.wordId })
       if (game.isComplete) {
-        doneSlot.replaceChildren(button('テストへ進む', onComplete, { tone: 'primary', 'data-testid': 'matching-done' }))
+        doneSlot.replaceChildren(
+          !last ? button('次のペアへ', onComplete, { tone: 'primary', 'data-testid': 'matching-next' }) : button('テストへ進む', onComplete, { tone: 'primary', 'data-testid': 'matching-done' }),
+        )
       }
     } else if (out.kind === 'mismatched') {
       playWrong()
@@ -190,7 +224,7 @@ export function matchingView(app: App, wordIds: string[], onComplete: () => void
   }
 
   root.append(
-    h('h2', { class: 'section-title', 'data-testid': 'matching-title' }, 'ペアを見つけよう'),
+    h('h2', { class: 'section-title', 'data-testid': 'matching-title' }, 'ペアを見つけよう', page ? h('span', { class: 'board-page' }, ` ${page}`) : ''),
     h('p', { class: 'hint' }, 'タップして つなげるか、カードを 相手の上へ ドラッグします'),
     h(
       'div',
