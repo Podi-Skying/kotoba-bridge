@@ -2,7 +2,7 @@ import { patternExampleClipId } from '../core/audio'
 import type { App } from '../app'
 import { hanzi, wordById } from '../core/content'
 import { h } from '../ui/dom'
-import { exampleSlip, pairCard, paperCard, topBar } from '../ui/components'
+import { exampleSlip, pairCard, paperCard, rubyText, topBar } from '../ui/components'
 import { speak } from '../ui/speech'
 
 /** Plain word list of the lesson, plus the grammar pattern cards. */
@@ -28,16 +28,14 @@ export function wordsScreen(app: App): HTMLElement {
         h(
           'div',
           { class: 'pattern-head' },
-          h('span', { class: 'pattern-zh' }, hanzi(p, settings.script)),
-          h('span', { class: 'pattern-py' }, p.pinyin),
+          rubyText(p, settings.script, 'pattern-zh'),
           h('span', { class: 'pattern-ja' }, p.ja),
         ),
         p.examples.map((ex, i) =>
           h(
             'button',
             { class: 'pattern-ex', onclick: () => speak(ex.simplified, { id: patternExampleClipId(p.id, i) }), 'aria-label': `${ex.simplified} を聞く` },
-            h('span', { class: 'ex-zh' }, hanzi(ex, settings.script)),
-            h('span', { class: 'ex-py' }, ex.pinyin),
+            rubyText(ex, settings.script, 'ex-zh start'),
             h('span', { class: 'ex-ja' }, ex.ja),
           ),
         ),

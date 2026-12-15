@@ -33,7 +33,7 @@ export function choiceView(app: App, q: ChoiceQuestion, isPractice: boolean, onN
       o.setAttribute('aria-disabled', 'true')
       if (o.dataset.id === q.wordId) o.classList.add('right')
       // Reveal pinyin on Chinese options after answering.
-      o.querySelector('.pinyin')?.classList.remove('hidden')
+      o.querySelector('.ruby')?.classList.remove('py-hidden')
     }
     if (!correct) el.classList.add('wrong-pick')
     // Fill in the "?" card.
@@ -64,7 +64,7 @@ export function choiceView(app: App, q: ChoiceQuestion, isPractice: boolean, onN
   const options = q.options.map((id) => {
     const w = wordById(lesson, id)
     const face = zhToJa ? japaneseFace(w.ja) : chineseFace(w, settings.script)
-    if (!zhToJa) face.querySelector('.pinyin')?.classList.add('hidden')
+    if (!zhToJa) face.querySelector('.ruby')?.classList.add('py-hidden')
     const el = h(
       'button',
       { class: 'option', 'data-testid': `option-${id}`, 'data-id': id, 'aria-label': zhToJa ? w.ja : w.simplified },

@@ -7,6 +7,8 @@ export interface Example {
   traditional: string
   pinyin: string
   ja: string
+  /** One pinyin syllable per hanzi (punctuation excluded), same for both scripts. */
+  py: string[]
 }
 
 export interface Word extends Example {
@@ -28,6 +30,15 @@ export interface Lesson {
 
 export const hanzi = (item: Pick<Example, 'simplified' | 'traditional'>, script: Script) =>
   script === 'simplified' ? item.simplified : item.traditional
+
+const HAN = /\p{Script=Han}/u
+export const isHan = (ch: string) => HAN.test(ch)
+
+/** Pairs each character of the chosen script with its pinyin; punctuation gets ''. */
+export function rubyPairs(item: Pick<Example, 'simplified' | 'traditional' | 'py'>, script: Script): [string, string][] {
+  let i = 0
+  return [...hanzi(item, script)].map((ch) => [ch, isHan(ch) ? (item.py[i++] ?? '') : ''])
+}
 
 export const LESSON_5: Lesson = lesson05 as Lesson
 

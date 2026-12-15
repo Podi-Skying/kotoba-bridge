@@ -1,6 +1,6 @@
 import { h, icons, svg, type Child } from './dom'
 import { speak } from './speech'
-import { hanzi, type Example, type Script, type Word } from '../core/content'
+import { hanzi, rubyPairs, type Example, type Script, type Word } from '../core/content'
 import { exampleClipId, wordClipId } from '../core/audio'
 import type { SkillType } from '../core/practice'
 
@@ -12,16 +12,32 @@ export function paperCard(hole: Hole, attrs: Record<string, unknown>, ...childre
   return h('div', { ...attrs, class: cls }, ...children)
 }
 
+/**
+ * Hanzi with its pinyin: one column per character, the syllable centred
+ * above it. Lines break only between columns. Screen readers get the
+ * hanzi and the pinyin once, from the hidden text.
+ */
+export function rubyText(item: Pick<Example, 'simplified' | 'traditional' | 'py' | 'pinyin'>, script: Script, cls = '', showPinyin = true) {
+  return h(
+    'span',
+    { class: `ruby ${showPinyin ? '' : 'py-hidden'} ${cls}`.trim(), lang: script === 'simplified' ? 'zh-Hans' : 'zh-Hant' },
+    h('span', { class: 'visually-hidden' }, hanzi(item, script), h('span', { class: 'sr-py', lang: 'zh-Latn-pinyin' }, ` ${item.pinyin}`)),
+    rubyPairs(item, script).map(([ch, py]) =>
+      h(
+        'span',
+        { class: py ? 'rc' : 'rc punct', 'aria-hidden': 'true' },
+        h('span', { class: 'rp', lang: 'zh-Latn-pinyin' }, py || '\u00a0'),
+        h('span', { class: 'rh' }, ch),
+      ),
+    ),
+  )
+}
+
 export function chineseFace(word: Word, script: Script, showPinyin = true) {
   return h(
     'div',
     { class: 'face zh' },
-    showPinyin ? h('div', { class: 'pinyin', lang: 'zh-Latn-pinyin' }, word.pinyin) : null,
-    h(
-      'div',
-      { class: `hanzi len-${Math.min([...hanzi(word, script)].length, 5)}`, lang: script === 'simplified' ? 'zh-Hans' : 'zh-Hant' },
-      hanzi(word, script),
-    ),
+    rubyText(word, script, `hanzi len-${Math.min([...hanzi(word, script)].length, 5)}`, showPinyin),
   )
 }
 
@@ -106,8 +122,7 @@ export function exampleSlip(ex: Example, script: Script, wordId: string) {
       h('span', { class: 'slip-label' }, '例文'),
       speakControls(ex.simplified, exampleClipId(wordId), '例文を聞く'),
     ),
-    h('div', { class: 'slip-pinyin' }, ex.pinyin),
-    h('div', { class: 'slip-zh', lang: script === 'simplified' ? 'zh-Hans' : 'zh-Hant' }, hanzi(ex, script)),
+    h('div', { class: 'slip-zh' }, rubyText(ex, script, 'start')),
     h('div', { class: 'slip-ja', lang: 'ja' }, ex.ja),
   )
 }

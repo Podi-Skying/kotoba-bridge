@@ -4,7 +4,8 @@
   "simplified": "她的日语怎么样？",
   "traditional": "她的日語怎麼樣？",
   "pinyin": "Tā de Rìyǔ zěnmeyàng?",
-  "ja": "彼女の日本語はどうですか"
+  "ja": "彼女の日本語はどうですか",
+  "py": ["Tā", "de", "Rì", "yǔ", "zěn", "me", "yàng"]
  },
  "words": [
   {
@@ -17,8 +18,10 @@
     "simplified": "你是哪国人？",
     "traditional": "你是哪國人？",
     "pinyin": "Nǐ shì nǎ guó rén?",
-    "ja": "あなたはどこの国の人ですか。"
-   }
+    "ja": "あなたはどこの国の人ですか。",
+    "py": ["Nǐ", "shì", "nǎ", "guó", "rén"]
+   },
+   "py": ["nǎ", "guó", "rén"]
   },
   {
    "id": "L05-W02",
@@ -30,8 +33,10 @@
     "simplified": "我朋友是美国人。",
     "traditional": "我朋友是美國人。",
     "pinyin": "Wǒ péngyou shì Měiguórén.",
-    "ja": "私の友達はアメリカ人です。"
-   }
+    "ja": "私の友達はアメリカ人です。",
+    "py": ["Wǒ", "péng", "you", "shì", "Měi", "guó", "rén"]
+   },
+   "py": ["Měi", "guó", "rén"]
   },
   {
    "id": "L05-W03",
@@ -43,8 +48,10 @@
     "simplified": "我来自东京。",
     "traditional": "我來自東京。",
     "pinyin": "Wǒ láizì Dōngjīng.",
-    "ja": "私は東京から来ました。"
-   }
+    "ja": "私は東京から来ました。",
+    "py": ["Wǒ", "lái", "zì", "Dōng", "jīng"]
+   },
+   "py": ["lái", "zì"]
   },
   {
    "id": "L05-W04",
@@ -56,8 +63,10 @@
     "simplified": "纽约很大。",
     "traditional": "紐約很大。",
     "pinyin": "Niǔyuē hěn dà.",
-    "ja": "ニューヨークは大きいです。"
-   }
+    "ja": "ニューヨークは大きいです。",
+    "py": ["Niǔ", "yuē", "hěn", "dà"]
+   },
+   "py": ["Niǔ", "yuē"]
   },
   {
    "id": "L05-W05",
@@ -69,8 +78,10 @@
     "simplified": "你喝什么？",
     "traditional": "你喝什麼？",
     "pinyin": "Nǐ hē shénme?",
-    "ja": "何を飲みますか。"
-   }
+    "ja": "何を飲みますか。",
+    "py": ["Nǐ", "hē", "shén", "me"]
+   },
+   "py": ["shén", "me"]
   },
   {
    "id": "L05-W06",
@@ -82,8 +93,10 @@
     "simplified": "明天有课吗？",
     "traditional": "明天有課嗎？",
     "pinyin": "Míngtiān yǒu kè ma?",
-    "ja": "明日は授業がありますか。"
-   }
+    "ja": "明日は授業がありますか。",
+    "py": ["Míng", "tiān", "yǒu", "kè", "ma"]
+   },
+   "py": ["kè"]
   },
   {
    "id": "L05-W07",
@@ -95,8 +108,10 @@
     "simplified": "我姐姐学习会计学。",
     "traditional": "我姐姐學習會計學。",
     "pinyin": "Wǒ jiějie xuéxí kuàijìxué.",
-    "ja": "姉は会計学を勉強しています。"
-   }
+    "ja": "姉は会計学を勉強しています。",
+    "py": ["Wǒ", "jiě", "jie", "xué", "xí", "kuài", "jì", "xué"]
+   },
+   "py": ["kuài", "jì", "xué"]
   },
   {
    "id": "L05-W08",
@@ -108,8 +123,10 @@
     "simplified": "你会说英语吗？",
     "traditional": "你會說英語嗎？",
     "pinyin": "Nǐ huì shuō Yīngyǔ ma?",
-    "ja": "英語を話せますか。"
-   }
+    "ja": "英語を話せますか。",
+    "py": ["Nǐ", "huì", "shuō", "Yīng", "yǔ", "ma"]
+   },
+   "py": ["Yīng", "yǔ"]
   },
   {
    "id": "L05-W09",
@@ -121,8 +138,10 @@
     "simplified": "青岛啤酒怎么样？",
     "traditional": "青島啤酒怎麼樣？",
     "pinyin": "Qīngdǎo píjiǔ zěnmeyàng?",
-    "ja": "青島ビールはどうですか。"
-   }
+    "ja": "青島ビールはどうですか。",
+    "py": ["Qīng", "dǎo", "pí", "jiǔ", "zěn", "me", "yàng"]
+   },
+   "py": ["zěn", "me", "yàng"]
   },
   {
    "id": "L05-W10",
@@ -134,8 +153,10 @@
     "simplified": "这个菜不错。",
     "traditional": "這個菜不錯。",
     "pinyin": "Zhège cài búcuò.",
-    "ja": "この料理はなかなか良いです。"
-   }
+    "ja": "この料理はなかなか良いです。",
+    "py": ["Zhè", "ge", "cài", "bú", "cuò"]
+   },
+   "py": ["bú", "cuò"]
   },
   {
    "id": "L05-W11",
@@ -147,8 +168,10 @@
     "simplified": "汉字很有意思。",
     "traditional": "漢字很有意思。",
     "pinyin": "Hànzì hěn yǒu yìsi.",
-    "ja": "漢字はおもしろいです。"
-   }
+    "ja": "漢字はおもしろいです。",
+    "py": ["Hàn", "zì", "hěn", "yǒu", "yì", "si"]
+   },
+   "py": ["Hàn", "zì"]
   },
   {
    "id": "L05-W12",
@@ -160,8 +183,10 @@
     "simplified": "你怎么不来？",
     "traditional": "你怎麼不來？",
     "pinyin": "Nǐ zěnme bù lái?",
-    "ja": "どうして来ないの？"
-   }
+    "ja": "どうして来ないの？",
+    "py": ["Nǐ", "zěn", "me", "bù", "lái"]
+   },
+   "py": ["zěn", "me"]
   },
   {
    "id": "L05-W13",
@@ -173,8 +198,10 @@
     "simplified": "请念一下。",
     "traditional": "請念一下。",
     "pinyin": "Qǐng niàn yíxià.",
-    "ja": "ちょっと読んでください。"
-   }
+    "ja": "ちょっと読んでください。",
+    "py": ["Qǐng", "niàn", "yí", "xià"]
+   },
+   "py": ["niàn"]
   },
   {
    "id": "L05-W14",
@@ -186,8 +213,10 @@
     "simplified": "这是我的围巾。",
     "traditional": "這是我的圍巾。",
     "pinyin": "Zhè shì wǒ de wéijīn.",
-    "ja": "これは私のマフラーです。"
-   }
+    "ja": "これは私のマフラーです。",
+    "py": ["Zhè", "shì", "wǒ", "de", "wéi", "jīn"]
+   },
+   "py": ["wéi", "jīn"]
   },
   {
    "id": "L05-W15",
@@ -199,8 +228,10 @@
     "simplified": "我想吃小笼包。",
     "traditional": "我想吃小籠包。",
     "pinyin": "Wǒ xiǎng chī xiǎolóngbāo.",
-    "ja": "ショーロンポーが食べたいです。"
-   }
+    "ja": "ショーロンポーが食べたいです。",
+    "py": ["Wǒ", "xiǎng", "chī", "xiǎo", "lóng", "bāo"]
+   },
+   "py": ["xiǎo", "lóng", "bāo"]
   },
   {
    "id": "L05-W16",
@@ -212,8 +243,10 @@
     "simplified": "我喜欢猫。",
     "traditional": "我喜歡貓。",
     "pinyin": "Wǒ xǐhuan māo.",
-    "ja": "私は猫が好きです。"
-   }
+    "ja": "私は猫が好きです。",
+    "py": ["Wǒ", "xǐ", "huan", "māo"]
+   },
+   "py": ["xǐ", "huan"]
   },
   {
    "id": "L05-W17",
@@ -225,8 +258,10 @@
     "simplified": "公园里有很多花儿。",
     "traditional": "公園裡有很多花兒。",
     "pinyin": "Gōngyuán li yǒu hěn duō huār.",
-    "ja": "公園には花がたくさんあります。"
-   }
+    "ja": "公園には花がたくさんあります。",
+    "py": ["Gōng", "yuán", "li", "yǒu", "hěn", "duō", "huā", "r"]
+   },
+   "py": ["huā", "r"]
   },
   {
    "id": "L05-W18",
@@ -238,8 +273,10 @@
     "simplified": "樱花很漂亮。",
     "traditional": "櫻花很漂亮。",
     "pinyin": "Yīnghuā hěn piàoliang.",
-    "ja": "桜はきれいです。"
-   }
+    "ja": "桜はきれいです。",
+    "py": ["Yīng", "huā", "hěn", "piào", "liang"]
+   },
+   "py": ["yīng", "huā"]
   },
   {
    "id": "L05-W19",
@@ -251,8 +288,10 @@
     "simplified": "我要这个。",
     "traditional": "我要這個。",
     "pinyin": "Wǒ yào zhège.",
-    "ja": "これをください。"
-   }
+    "ja": "これをください。",
+    "py": ["Wǒ", "yào", "zhè", "ge"]
+   },
+   "py": ["zhè", "ge"]
   },
   {
    "id": "L05-W20",
@@ -264,8 +303,10 @@
     "simplified": "这个菜怎么做？",
     "traditional": "這個菜怎麼做？",
     "pinyin": "Zhège cài zěnme zuò?",
-    "ja": "この料理はどうやって作りますか。"
-   }
+    "ja": "この料理はどうやって作りますか。",
+    "py": ["Zhè", "ge", "cài", "zěn", "me", "zuò"]
+   },
+   "py": ["cài"]
   },
   {
    "id": "L05-W21",
@@ -277,8 +318,10 @@
     "simplified": "你在做什么？",
     "traditional": "你在做什麼？",
     "pinyin": "Nǐ zài zuò shénme?",
-    "ja": "何をしているの？"
-   }
+    "ja": "何をしているの？",
+    "py": ["Nǐ", "zài", "zuò", "shén", "me"]
+   },
+   "py": ["zuò"]
   },
   {
    "id": "L05-W22",
@@ -290,8 +333,10 @@
     "simplified": "我们去中央公园吧。",
     "traditional": "我們去中央公園吧。",
     "pinyin": "Wǒmen qù Zhōngyāng gōngyuán ba.",
-    "ja": "セントラルパークに行きましょう。"
-   }
+    "ja": "セントラルパークに行きましょう。",
+    "py": ["Wǒ", "men", "qù", "Zhōng", "yāng", "gōng", "yuán", "ba"]
+   },
+   "py": ["Zhōng", "yāng", "gōng", "yuán"]
   },
   {
    "id": "L05-W23",
@@ -303,8 +348,10 @@
     "simplified": "我们走吧。",
     "traditional": "我們走吧。",
     "pinyin": "Wǒmen zǒu ba.",
-    "ja": "行きましょう。"
-   }
+    "ja": "行きましょう。",
+    "py": ["Wǒ", "men", "zǒu", "ba"]
+   },
+   "py": ["zǒu"]
   },
   {
    "id": "L05-W24",
@@ -316,8 +363,10 @@
     "simplified": "今天这么冷！",
     "traditional": "今天這麼冷！",
     "pinyin": "Jīntiān zhème lěng!",
-    "ja": "今日はこんなに寒い！"
-   }
+    "ja": "今日はこんなに寒い！",
+    "py": ["Jīn", "tiān", "zhè", "me", "lěng"]
+   },
+   "py": ["zhè", "me"]
   },
   {
    "id": "L05-W25",
@@ -329,8 +378,10 @@
     "simplified": "我喝青岛啤酒。",
     "traditional": "我喝青島啤酒。",
     "pinyin": "Wǒ hē Qīngdǎo píjiǔ.",
-    "ja": "私は青島ビールを飲みます。"
-   }
+    "ja": "私は青島ビールを飲みます。",
+    "py": ["Wǒ", "hē", "Qīng", "dǎo", "pí", "jiǔ"]
+   },
+   "py": ["Qīng", "dǎo", "pí", "jiǔ"]
   },
   {
    "id": "L05-W26",
@@ -342,8 +393,10 @@
     "simplified": "这个茶很好喝。",
     "traditional": "這個茶很好喝。",
     "pinyin": "Zhège chá hěn hǎohē.",
-    "ja": "このお茶はおいしいです。"
-   }
+    "ja": "このお茶はおいしいです。",
+    "py": ["Zhè", "ge", "chá", "hěn", "hǎo", "hē"]
+   },
+   "py": ["hǎo", "hē"]
   },
   {
    "id": "L05-W27",
@@ -355,8 +408,10 @@
     "simplified": "我每天学习中文。",
     "traditional": "我每天學習中文。",
     "pinyin": "Wǒ měitiān xuéxí Zhōngwén.",
-    "ja": "私は毎日中国語を勉強します。"
-   }
+    "ja": "私は毎日中国語を勉強します。",
+    "py": ["Wǒ", "měi", "tiān", "xué", "xí", "Zhōng", "wén"]
+   },
+   "py": ["xué", "xí"]
   },
   {
    "id": "L05-W28",
@@ -368,8 +423,10 @@
     "simplified": "你会几种外语？",
     "traditional": "你會幾種外語？",
     "pinyin": "Nǐ huì jǐ zhǒng wàiyǔ?",
-    "ja": "外国語をいくつ話せますか。"
-   }
+    "ja": "外国語をいくつ話せますか。",
+    "py": ["Nǐ", "huì", "jǐ", "zhǒng", "wài", "yǔ"]
+   },
+   "py": ["wài", "yǔ"]
   },
   {
    "id": "L05-W29",
@@ -381,8 +438,10 @@
     "simplified": "这件衬衫很好看。",
     "traditional": "這件襯衫很好看。",
     "pinyin": "Zhè jiàn chènshān hěn hǎokàn.",
-    "ja": "このシャツはすてきです。"
-   }
+    "ja": "このシャツはすてきです。",
+    "py": ["Zhè", "jiàn", "chèn", "shān", "hěn", "hǎo", "kàn"]
+   },
+   "py": ["chèn", "shān"]
   },
   {
    "id": "L05-W30",
@@ -394,8 +453,10 @@
     "simplified": "我是日本人，你呢？",
     "traditional": "我是日本人，你呢？",
     "pinyin": "Wǒ shì Rìběnrén, nǐ ne?",
-    "ja": "私は日本人です。あなたは？"
-   }
+    "ja": "私は日本人です。あなたは？",
+    "py": ["Wǒ", "shì", "Rì", "běn", "rén", "nǐ", "ne"]
+   },
+   "py": ["ne"]
   }
  ],
  "patterns": [
@@ -410,15 +471,18 @@
      "simplified": "这是什么？",
      "traditional": "這是什麼？",
      "pinyin": "Zhè shì shénme?",
-     "ja": "これは何ですか。"
+     "ja": "これは何ですか。",
+     "py": ["Zhè", "shì", "shén", "me"]
     },
     {
      "simplified": "你喜欢什么菜？",
      "traditional": "你喜歡什麼菜？",
      "pinyin": "Nǐ xǐhuan shénme cài?",
-     "ja": "どんな料理が好きですか。"
+     "ja": "どんな料理が好きですか。",
+     "py": ["Nǐ", "xǐ", "huan", "shén", "me", "cài"]
     }
-   ]
+   ],
+   "py": ["shén", "me"]
   },
   {
    "id": "L05-P2",
@@ -431,15 +495,18 @@
      "simplified": "你要哪个？",
      "traditional": "你要哪個？",
      "pinyin": "Nǐ yào nǎge?",
-     "ja": "どれが欲しいですか。"
+     "ja": "どれが欲しいですか。",
+     "py": ["Nǐ", "yào", "nǎ", "ge"]
     },
     {
      "simplified": "你喜欢哪个颜色？",
      "traditional": "你喜歡哪個顏色？",
      "pinyin": "Nǐ xǐhuan nǎge yánsè?",
-     "ja": "どの色が好きですか。"
+     "ja": "どの色が好きですか。",
+     "py": ["Nǐ", "xǐ", "huan", "nǎ", "ge", "yán", "sè"]
     }
-   ]
+   ],
+   "py": ["nǎ"]
   },
   {
    "id": "L05-P3",
@@ -452,15 +519,18 @@
      "simplified": "去车站怎么走？",
      "traditional": "去車站怎麼走？",
      "pinyin": "Qù chēzhàn zěnme zǒu?",
-     "ja": "駅へはどう行きますか。"
+     "ja": "駅へはどう行きますか。",
+     "py": ["Qù", "chē", "zhàn", "zěn", "me", "zǒu"]
     },
     {
      "simplified": "你怎么不吃？",
      "traditional": "你怎麼不吃？",
      "pinyin": "Nǐ zěnme bù chī?",
-     "ja": "どうして食べないの？"
+     "ja": "どうして食べないの？",
+     "py": ["Nǐ", "zěn", "me", "bù", "chī"]
     }
-   ]
+   ],
+   "py": ["zěn", "me"]
   },
   {
    "id": "L05-P4",
@@ -473,15 +543,18 @@
      "simplified": "明天怎么样？",
      "traditional": "明天怎麼樣？",
      "pinyin": "Míngtiān zěnmeyàng?",
-     "ja": "明日はどうですか。"
+     "ja": "明日はどうですか。",
+     "py": ["Míng", "tiān", "zěn", "me", "yàng"]
     },
     {
      "simplified": "你的中文怎么样？",
      "traditional": "你的中文怎麼樣？",
      "pinyin": "Nǐ de Zhōngwén zěnmeyàng?",
-     "ja": "あなたの中国語はどうですか。"
+     "ja": "あなたの中国語はどうですか。",
+     "py": ["Nǐ", "de", "Zhōng", "wén", "zěn", "me", "yàng"]
     }
-   ]
+   ],
+   "py": ["zěn", "me", "yàng"]
   }
  ]
 }
