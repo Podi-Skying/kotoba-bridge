@@ -140,3 +140,10 @@ test('offline: the app keeps working without Google', async ({ page, context }) 
   await expect(page.getByTestId('pair-card')).toBeVisible()
   await context.setOffline(false)
 })
+
+test('privacy policy is linked from Settings', async ({ page }) => {
+  await page.goto('./#/settings')
+  await page.getByTestId('privacy').click()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('プライバシーポリシー')
+  await expect(page.locator('#en')).toContainText('drive.appdata')
+})

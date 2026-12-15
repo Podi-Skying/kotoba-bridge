@@ -138,6 +138,10 @@ export async function settingsScreen(app: App): Promise<HTMLElement> {
     fileInput,
     listSection('使い方', [
       listRow(h('span', { class: 'row-with-icon' }, rowIcon('paw', 'gold'), 'はじめにもどる（そら先生の説明）'), chevron(), { onclick: () => app.go('welcome'), 'data-testid': 'settings-welcome' }),
+      listRow(h('span', { class: 'row-with-icon' }, rowIcon('book', 'wood'), 'プライバシーポリシー'), chevron(), {
+        onclick: () => location.assign(`${import.meta.env.BASE_URL}privacy.html`),
+        'data-testid': 'privacy',
+      }),
     ]),
   )
 }
