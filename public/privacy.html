@@ -45,12 +45,14 @@
     <ul>
       <li>学習の記録（単語カードの進み具合、答えの記録、設定）は、お使いの端末のブラウザの中と、ログインした場合はあなたの Google ドライブの本アプリ専用フォルダに保存されます。</li>
       <li>ことばブリッジのリマインダー（そら先生のメッセージ、アイコンの数字）は端末の中だけで作られます。カレンダーの予定は、あなたが自分でカレンダーに追加する固定のファイルで、記録は含みません。</li>
-      <li>本アプリには独自のサーバーがありません。記録が開発者や第三者のサーバーに送られることはありません。</li>
+      <li>ことばブリッジで「通知」をオンにした場合だけ、毎日のお知らせを送るための小さなサーバー（Cloudflare Workers）に次のものを送ります：この iPhone の匿名の通知用アドレス（Apple が発行するもので、名前やメールは含みません）、通知の時刻とタイムゾーン、これから7日間の復習の枚数、その日の復習の単語を最大3つ（漢字とピンイン）。名前・メール・Google アカウント・答えの記録は送りません。</li>
+      <li>これ以外に、記録が開発者や第三者のサーバーに送られることはありません。</li>
       <li>情報を共有・販売することはなく、広告やトラッキングも使っていません。</li>
     </ul>
     <h3>削除とログアウト</h3>
     <ul>
       <li>本アプリの設定画面から、いつでもログアウトできます。</li>
+      <li>通知をオフにすると（設定 →「リマインダー」→「通知」）、サーバーの登録もすぐに消えます。60日間アプリを開かなかった登録も自動で消えます。iPhone の「設定」で通知を止めた場合は、次の送信のときにサーバーから消えます。</li>
       <li>本アプリへのアクセス許可は <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a> で取り消せます。</li>
       <li>ドライブに保存された記録は、Google ドライブ（パソコンのブラウザ）→ 設定 → アプリの管理 → 本アプリの「オプション」→「隠しアプリデータを削除」で消せます。端末内の記録は、ホーム画面のアイコンを削除するか、ブラウザのWebサイトデータを消去すると消えます。</li>
     </ul>
@@ -71,12 +73,14 @@
     <ul>
       <li>Your learning progress (flash-card progress, answer history and settings) is stored in your browser on your device and, if you sign in, in the app's hidden folder in your own Google Drive.</li>
       <li>Kotoba Bridge's reminders (そら's messages and the icon badge) are made on your device only. The calendar reminder is a fixed file that you add to your calendar yourself; it contains none of your data.</li>
-      <li>The apps have no server of their own. Your data is never sent to the developer's or any third party's server.</li>
+      <li>Only if you turn on notifications in Kotoba Bridge, a small server (Cloudflare Workers) that sends the daily reminder receives: this iPhone's anonymous push address (issued by Apple, with no name or email), the reminder time and time zone, the number of reviews for the next 7 days, and up to 3 of that day's review words (hanzi and pinyin). Never your name, email, Google account or answer history.</li>
+      <li>Apart from that, your data is never sent to the developer's or any third party's server.</li>
       <li>We do not share or sell any information, and the apps use no advertising or tracking.</li>
     </ul>
     <h3>Signing out and deleting your data</h3>
     <ul>
       <li>You can sign out at any time in the app's settings.</li>
+      <li>Turning notifications off (Settings → リマインダー → 通知) deletes the server's entry at once. Entries are also deleted automatically after 60 days without opening the app, and when notifications are blocked in iPhone Settings, at the next send.</li>
       <li>You can remove the apps' access at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
       <li>To delete the data in Drive: open Google Drive in a computer browser → Settings → Manage apps → the app's Options → Delete hidden app data. Data on your device is removed when you delete the Home Screen icon or clear the browser's website data.</li>
     </ul>
@@ -97,12 +101,14 @@
     <ul>
       <li>學習紀錄（單字卡進度、作答紀錄、設定）存放在你裝置的瀏覽器中；若有登入，也會存放在你自己 Google 雲端硬碟的本 App 專用資料夾。</li>
       <li>ことばブリッジ的提醒（そら老師的訊息、圖示上的數字）只在你的裝置上產生。行事曆提醒是由你自己加入行事曆的固定檔案，不含任何學習紀錄。</li>
-      <li>本 App 沒有自己的伺服器，你的資料不會傳送到開發者或任何第三方的伺服器。</li>
+      <li>只有在ことばブリッジ開啟「通知」時，才會傳送以下資料給發送每日提醒的小型伺服器（Cloudflare Workers）：這支 iPhone 的匿名推播位址（由 Apple 發給，不含姓名或 Email）、提醒時間與時區、未來 7 天的複習張數，以及當天最多 3 個要複習的單字（漢字和拼音）。不會傳送姓名、Email、Google 帳號或作答紀錄。</li>
+      <li>除此之外，你的資料不會傳送到開發者或任何第三方的伺服器。</li>
       <li>我們不會分享或出售任何資訊，也沒有使用廣告或追蹤。</li>
     </ul>
     <h3>登出與刪除資料</h3>
     <ul>
       <li>你可以隨時在本 App 的設定畫面登出。</li>
+      <li>關閉通知（設定 →「リマインダー」→「通知」）時，伺服器上的登錄會立即刪除。60 天沒有開啟 App 的登錄也會自動刪除；若在 iPhone 設定中關閉通知，則會在下次發送時刪除。</li>
       <li>可在 <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a> 取消本 App 的存取權。</li>
       <li>刪除雲端硬碟中的資料：用電腦瀏覽器開啟 Google 雲端硬碟 → 設定 → 管理應用程式 → 本 App 的「選項」→「刪除隱藏的應用程式資料」。裝置上的資料，刪除主畫面圖示或清除瀏覽器的網站資料即會移除。</li>
     </ul>

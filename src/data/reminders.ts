@@ -10,7 +10,8 @@
 export interface ReminderWord {
   hanzi: string
   pinyin: string
-  ja: string
+  /** Not known to the push server: templates that need it are skipped there. */
+  ja?: string
 }
 
 export interface ReminderContext {
@@ -106,8 +107,7 @@ function has(ctx: ReminderContext, slot: Slot): boolean {
   }
 }
 
-/** Fills a template. The word slots take the word the template needs. */
-export function fillReminder(t: ReminderTemplate, ctx: ReminderContext): string {
+function slotValues(t: ReminderTemplate, ctx: ReminderContext): Record<string, string> {
   const word = t.needs.includes('wrongWord') ? ctx.wrongWord : t.needs.includes('levelUpWord') ? ctx.levelUpWord : ctx.dueWord
   const values: Record<string, string> = {
     due: String(ctx.due),
@@ -121,12 +121,24 @@ export function fillReminder(t: ReminderTemplate, ctx: ReminderContext): string 
     total: String(ctx.total),
     left: String(Math.max(0, ctx.total - ctx.learned)),
   }
+  return values
+}
+
+/** Fills a template. The word slots take the word the template needs. */
+export function fillReminder(t: ReminderTemplate, ctx: ReminderContext): string {
+  const values = slotValues(t, ctx)
   return t.text.replace(/\{(\w+)\}/g, (_, k: string) => values[k] ?? '')
+}
+
+/** Every placeholder has a value (the push server knows a word's hanzi and pinyin, not its meaning). */
+function fillable(t: ReminderTemplate, ctx: ReminderContext): boolean {
+  const values = slotValues(t, ctx)
+  return [...t.text.matchAll(/\{(\w+)\}/g)].every(([, k]) => !!values[k])
 }
 
 /** Templates that make sense for this learner right now. */
 export function eligibleReminders(ctx: ReminderContext): ReminderTemplate[] {
-  return REMINDERS.filter((t) => t.needs.every((s) => has(ctx, s)))
+  return REMINDERS.filter((t) => t.needs.every((s) => has(ctx, s)) && fillable(t, ctx))
 }
 
 export interface PickedReminder {

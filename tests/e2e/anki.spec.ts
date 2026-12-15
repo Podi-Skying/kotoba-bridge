@@ -140,6 +140,10 @@ test('settings: リマインダー preview changes, time picks the calendar file
   expect(body).toContain('DTSTART:20261215T073000')
   expect(body).toContain('BEGIN:VALARM')
 
+  // In Safari (not the Home Screen app) iPhone cannot get push: the settings say how.
+  await expect(page.getByTestId('push-note')).toContainText('ホーム画面に追加')
+  await expect(page.getByTestId('push-on')).toHaveCount(0)
+
   await page.getByTestId('reminder-on').click()
   await page.reload()
   await expect(page.getByTestId('reminder-time')).toHaveValue('07:30')

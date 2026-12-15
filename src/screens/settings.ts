@@ -14,6 +14,7 @@ import { loadReminderPrefs, saveReminderPrefs } from '../core/reminderPrefs'
 import { icsFileName, REMINDER_TIMES } from '../core/ics'
 import { updateBadge } from '../ui/reminder'
 import { dueCards } from '../core/leitner'
+import { disablePush, enablePush, pushOn, pushSchedule, pushSupport, refreshPush } from '../push/push'
 
 /** Settings as an iOS grouped list on paper. */
 export async function settingsScreen(app: App): Promise<HTMLElement> {
@@ -185,11 +186,38 @@ async function reminderSection(app: App): Promise<HTMLElement> {
     { class: 'time-select', 'aria-label': 'リマインダーの時刻', 'data-testid': 'reminder-time' },
     REMINDER_TIMES.map((t) => h('option', { value: t, selected: t === prefs.time }, t)),
   )
+  const pushInfo = () => ({ time: prefs.time, days: pushSchedule(app.lesson, cards, app.settings.script, new Date()) })
   time.addEventListener('change', () => {
     prefs.time = time.value
     saveReminderPrefs({ ...loadReminderPrefs(), time: prefs.time })
     setLink()
+    void refreshPush(pushInfo())
   })
+
+  // Real notifications: only in the app added to the Home Screen (iOS 16.4+).
+  const support = pushSupport()
+  const pushStatus = h('span', { class: 'list-status', role: 'status', 'data-testid': 'push-status' })
+  const pushRow =
+    support === 'ok'
+      ? listRow(h('span', { class: 'row-with-icon' }, rowIcon('bell', 'gold'), '通知（毎日この時刻に）'), toggle('通知', pushOn(), async (on) => {
+          pushStatus.textContent = on ? '登録しています…' : ''
+          if (on) {
+            const err = await enablePush(pushInfo())
+            pushStatus.textContent = err ?? '通知をオンにしました。復習がある日に そら先生が お知らせします。'
+            if (err) pushToggle.setAttribute('aria-checked', 'false')
+          } else {
+            await disablePush()
+            pushStatus.textContent = '通知をオフにしました。サーバーの登録も 消しました。'
+          }
+        }, 'push-on'))
+      : ''
+  const pushToggle = (pushRow ? pushRow.querySelector('.switch') : null) ?? h('span')
+  const pushNote =
+    support === 'home-screen'
+      ? '通知を受け取るには：Safariの共有ボタン →「ホーム画面に追加」→ ホーム画面の「ことば」から開いて、ここで通知をオンにしてください（iOS 16.4以降）。'
+      : support === 'ok'
+        ? '通知は 復習がある日だけ届きます。サーバーには 名前やメールは送りません（くわしくはプライバシーポリシー）。'
+        : ''
 
   return listSection(
     'リマインダー',
@@ -199,6 +227,7 @@ async function reminderSection(app: App): Promise<HTMLElement> {
         updateBadge(on ? dueCards(cards, new Date()).length : 0)
       }, 'reminder-on')),
       listRow('時刻', time),
+      pushRow,
       listRow(h('span', { class: 'reminder-preview-wrap' }, h('small', {}, 'そら先生のメッセージ（例）'), preview), h('span', { class: 'list-value' }, 'ほかの例'), {
         onclick: showPreview,
         'data-testid': 'reminder-next',
@@ -208,6 +237,8 @@ async function reminderSection(app: App): Promise<HTMLElement> {
     h(
       'span',
       {},
+      pushStatus,
+      pushNote ? h('span', { 'data-testid': 'push-note' }, pushNote, h('br')) : '',
       'ホーム画面に出るメッセージは、今の単語や 連続日数に合わせて 毎回かわります（30種類）。ホーム画面に追加したアプリでは、アイコンに 残りの復習の数も出ます（通知を許可したとき）。',
       h('br'),
       'カレンダー：上のボタンを押す →「カレンダーに追加」→「完了」。毎日 えらんだ時刻に iPhone が お知らせします。時刻を変えたときは、もう一度 追加してください（古い予定は カレンダーで削除できます）。',

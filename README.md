@@ -72,6 +72,16 @@ The 🐢 button plays the slow clip, or the device voice at a slow rate.
 3. To fix a misread character, add SSML for that clip id to `scripts/audio-overrides.json`.
 4. The slideshow (自動再生) also reads each Japanese meaning. Those clips live in `public/audio/ja/` (ids ending in `-ja`) and are made with `npm run audio:gen -- --lang ja` (default voice `ja-JP-NanamiNeural`, `AZURE_SPEECH_VOICE_JA` to change it; no slow clips).
 
+### Push notifications (worker/)
+
+`worker/` is a Cloudflare Worker (`kotoba-bridge-push`, https://kotoba-bridge-push.kotoba-bridge.workers.dev) that sends そら's daily reminder with Web Push. It uses WebCrypto only, no libraries (RFC 8291 encryption, RFC 8292 VAPID), stores one record per iPhone in KV (key: a hash of the push endpoint), and runs every 15 minutes. It accepts requests only from `https://podi-skying.github.io` and only push service endpoints (Apple, Google, Mozilla, Microsoft).
+
+What it keeps: the anonymous push subscription, reminder time, time zone, and review counts for 7 days with up to 3 words (hanzi + pinyin). No name, email or Google account. Records expire 60 days after the app last refreshed them; `/unsubscribe` and a 404/410 from the push service delete them.
+
+- Keys: `node worker/gen-vapid.mjs` once. The private key stays in the git-ignored `worker/.vapid.json` and is set only with `wrangler secret put VAPID_PRIVATE_JWK`. The public key is in `worker/wrangler.toml` and `src/push/push.ts`.
+- Deploy: `cd worker && npx wrangler deploy`.
+- On iPhone, push works only in the app added to the Home Screen, on iOS 16.4 or later.
+
 ### Calendar reminders
 
 `public/calendar/reminder-HHMM.ics` holds one daily calendar reminder for each time the app offers (every 30 minutes). They are plain files, so iPhone Calendar can open them from Safari. After changing the text in `src/core/ics.ts`, run `node scripts/gen-ics.mjs` (Node 23.6 or later, which runs TypeScript directly).

@@ -3,6 +3,8 @@ import { hanzi } from '../core/content'
 import { boxDistribution } from '../core/practice'
 import { allLogs, homeStats } from '../store'
 import { reminderBanner, updateBadge } from '../ui/reminder'
+import { pushSchedule, refreshPush } from '../push/push'
+import { loadReminderPrefs } from '../core/reminderPrefs'
 import { h, icons, svg } from '../ui/dom'
 import { button, paperCard, topBar } from '../ui/components'
 import { soraImage } from '../ui/sora'
@@ -11,6 +13,8 @@ export async function homeScreen(app: App): Promise<HTMLElement> {
   const { lesson, settings } = app
   const [stats, logs] = await Promise.all([homeStats(lesson, settings), allLogs()])
   updateBadge(stats.due)
+  // Keep the push server's counts current (after a review, the rest of today is 0).
+  void refreshPush({ time: loadReminderPrefs().time, days: pushSchedule(lesson, stats.boxes, settings.script, new Date()) })
   const counts = boxDistribution(stats.boxes.map((c) => c.box))
   const top = Math.max(1, ...counts)
   const avatar = h('img', { class: 'nav-avatar', src: `${import.meta.env.BASE_URL}art/sora/face.webp`, alt: '', 'aria-hidden': 'true', draggable: 'false' })

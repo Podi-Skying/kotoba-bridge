@@ -36,6 +36,8 @@ export default defineConfig({
         navigateFallback: 'index.html',
         // Calendar reminders are real files for iPhone Calendar, not app pages.
         navigateFallbackDenylist: [/\/calendar\//],
+        // そら's daily reminder (Web Push): public/push-sw.js.
+        importScripts: ['push-sw.js'],
       },
     }),
   ],

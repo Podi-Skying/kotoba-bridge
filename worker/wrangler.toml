@@ -1,0 +1,19 @@
+# Cloudflare Worker for ことばブリッジ's daily study reminders (Web Push).
+# Secrets (never in this file): VAPID_PRIVATE_JWK, set with `wrangler secret put`.
+name = "kotoba-bridge-push"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+account_id = "5266c39c44b2ae1e923f8766cae84629"
+
+[vars]
+ALLOWED_ORIGIN = "https://podi-skying.github.io"
+APP_URL = "https://podi-skying.github.io/kotoba-bridge/"
+VAPID_PUBLIC = "BCXoWK6jN1Q-dO5DOonhbbuLXaMzMjoReCDfM4YjrnUybsuAUB2b_2A7QymJokgJA3oimvCpx0j3gD36NfD3LB8"
+
+[[kv_namespaces]]
+binding = "SUBS"
+id = "847f36da24ad4c759d29bc9c2d410c25"
+
+[triggers]
+crons = ["*/15 * * * *"]
