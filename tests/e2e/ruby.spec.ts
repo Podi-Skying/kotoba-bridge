@@ -20,7 +20,7 @@ async function measure(page: Page): Promise<Report> {
     const out = { columns: 0, offCentre: [] as string[], overlaps: [] as string[] }
     for (const ruby of document.querySelectorAll<HTMLElement>('.ruby')) {
       if (!ruby.offsetParent) continue
-      const cols = [...ruby.querySelectorAll<HTMLElement>(':scope > .rc')]
+      const cols = [...ruby.querySelectorAll<HTMLElement>(':scope > .rg > .rc')]
       const boxes = cols.map((c) => {
         const p = c.querySelector('.rp')!.getBoundingClientRect()
         const h = c.querySelector('.rh')!.getBoundingClientRect()

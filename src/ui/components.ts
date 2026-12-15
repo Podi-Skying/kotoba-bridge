@@ -3,6 +3,9 @@ import { speak } from './speech'
 import { hanzi, rubyPairs, type Example, type Script, type Word } from '../core/content'
 import { exampleClipId, wordClipId } from '../core/audio'
 import type { SkillType } from '../core/practice'
+import { slotForClip, type VoiceChoice, type VoiceSlot } from '../core/voiceSource'
+import { hasOwnVoice, onVoiceChange, setVoiceOverride, voiceDefault, voiceOverride } from '../recordings/voice'
+import { reducedMotion } from './motion'
 
 export type Hole = 'left' | 'right' | 'none'
 
@@ -22,15 +25,39 @@ export function rubyText(item: Pick<Example, 'simplified' | 'traditional' | 'py'
     'span',
     { class: `ruby ${showPinyin ? '' : 'py-hidden'} ${cls}`.trim(), lang: script === 'simplified' ? 'zh-Hans' : 'zh-Hant' },
     h('span', { class: 'visually-hidden' }, hanzi(item, script), h('span', { class: 'sr-py', lang: 'zh-Latn-pinyin' }, ` ${item.pinyin}`)),
-    rubyPairs(item, script).map(([ch, py]) =>
+    rubyGroups(rubyPairs(item, script)).map((g) =>
       h(
         'span',
-        { class: py ? 'rc' : 'rc punct', 'aria-hidden': 'true' },
-        h('span', { class: 'rp', lang: 'zh-Latn-pinyin' }, py || '\u00a0'),
-        h('span', { class: 'rh' }, ch),
+        { class: 'rg', 'aria-hidden': 'true' },
+        g.map(([ch, py]) =>
+          h('span', { class: py ? 'rc' : 'rc punct' }, h('span', { class: 'rp', lang: 'zh-Latn-pinyin' }, py || '\u00a0'), h('span', { class: 'rh' }, ch)),
+        ),
       ),
     ),
   )
+}
+
+const OPENING = new Set([...'「『（(“‘《〈【'])
+
+/**
+ * Columns that must stay on one line (kinsoku): closing punctuation such
+ * as 。，、？！」 sticks to the character before it, opening brackets to
+ * the character after them. Lines then break only between groups.
+ */
+export function rubyGroups<T extends [string, string]>(pairs: T[]): T[][] {
+  const groups: T[][] = []
+  let opening: T[] = []
+  for (const p of pairs) {
+    const punct = !p[1]
+    if (punct && OPENING.has(p[0])) opening.push(p)
+    else if (punct && !opening.length && groups.length) groups[groups.length - 1].push(p)
+    else {
+      groups.push([...opening, p])
+      opening = []
+    }
+  }
+  if (opening.length) groups.push(opening)
+  return groups
 }
 
 export function chineseFace(word: Word, script: Script, showPinyin = true) {
@@ -42,7 +69,14 @@ export function chineseFace(word: Word, script: Script, showPinyin = true) {
 }
 
 export function japaneseFace(text: string) {
-  return h('div', { class: 'face ja', lang: 'ja' }, text)
+  const n = [...text].length
+  // A katakana word (セントラルパーク) never breaks in the middle.
+  const parts = text.split(/([\u30a0-\u30ffー・]{2,})/).filter(Boolean)
+  return h(
+    'div',
+    { class: `face ja ${n >= 12 ? 'xlong' : n >= 7 ? 'long' : ''}`.trim(), lang: 'ja' },
+    parts.map((p) => (/^[\u30a0-\u30ffー・]{2,}$/.test(p) ? h('span', { class: 'kana-word' }, p) : p)),
+  )
 }
 
 /** Red → over blue ←, on a white strip, like the paper-card method. */
@@ -65,7 +99,8 @@ export function directionBadge(skill: SkillType) {
 }
 
 export function speakButton(text: string, id?: string, label = '発音を聞く') {
-  return h(
+  let longPressed = false
+  const b = h(
     'button',
     {
       class: 'icon-btn tinted blue speak',
@@ -73,11 +108,96 @@ export function speakButton(text: string, id?: string, label = '発音を聞く'
       'data-testid': 'speak',
       onclick: (e: Event) => {
         e.stopPropagation()
+        if (longPressed) return void (longPressed = false)
         speak(text, { id })
       },
     },
     svg(icons.speaker),
   )
+  const slot = id ? slotForClip(id) : null
+  if (!slot) return b
+  // お手本の声 for this card: long-press (or right-click) the speaker.
+  const mark = () => {
+    const own = (voiceOverride(slot) ?? voiceDefault()) === 'own' && hasOwnVoice(slot)
+    b.classList.toggle('own', own)
+    b.setAttribute('aria-label', own ? `${label}（自分の声）` : label)
+    b.setAttribute('aria-description', '長押しで お手本の声（AI／自分の声）を選べます')
+  }
+  mark()
+  const off = onVoiceChange(() => (b.isConnected ? mark() : off()))
+  let timer = 0
+  const open = () => openVoiceMenu(b, slot, mark)
+  b.addEventListener('pointerdown', (e) => {
+    e.stopPropagation()
+    longPressed = false
+    clearTimeout(timer)
+    timer = window.setTimeout(() => {
+      // The finger is still down: its release must not also play.
+      longPressed = true
+      open()
+    }, 500)
+  })
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => clearTimeout(timer))
+  b.addEventListener('contextmenu', (e) => {
+    e.preventDefault()
+    clearTimeout(timer)
+    if (!document.querySelector('.voice-menu')) open()
+  })
+  return b
+}
+
+/** The small menu by the speaker: 「お手本：AI の声 / 自分の声」 for this card only. */
+function openVoiceMenu(anchor: HTMLElement, slot: VoiceSlot, onPick: () => void) {
+  document.querySelector('.voice-menu')?.remove()
+  const current = voiceOverride(slot) ?? voiceDefault()
+  const has = hasOwnVoice(slot)
+  const item = (v: VoiceChoice, label: string, sub?: string) =>
+    h(
+      'button',
+      {
+        class: 'voice-item',
+        role: 'menuitemradio',
+        'aria-checked': String(current === v),
+        'data-testid': `voice-${v}`,
+        onclick: (e: Event) => {
+          e.stopPropagation()
+          setVoiceOverride(slot, v)
+          onPick()
+          close()
+        },
+      },
+      h('span', { class: 'voice-check', 'aria-hidden': 'true' }, current === v ? svg(icons.check) : ''),
+      h('span', {}, label, sub ? h('small', {}, sub) : ''),
+    )
+  const menu = h(
+    'div',
+    { class: 'voice-menu', role: 'menu', 'aria-label': 'お手本の声', 'data-testid': 'voice-menu' },
+    h('p', { class: 'voice-title' }, 'お手本の声'),
+    item('ai', 'AI の声'),
+    item('own', '自分の声', has ? undefined : 'まだ録音がありません（AI の声で再生）'),
+  )
+  document.body.append(menu)
+  const r = anchor.getBoundingClientRect()
+  const w = menu.offsetWidth
+  menu.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`
+  const below = r.bottom + 8 + menu.offsetHeight < innerHeight - 8
+  menu.style.top = `${below ? r.bottom + 8 : Math.max(8, r.top - 8 - menu.offsetHeight)}px`
+  menu.style.transformOrigin = below ? 'top center' : 'bottom center'
+  if (!reducedMotion()) menu.animate([{ opacity: 0, transform: 'scale(0.9)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 200, easing: 'cubic-bezier(.2,.9,.3,1)' })
+  ;(menu.querySelector('[aria-checked="true"]') as HTMLElement | null)?.focus({ preventScroll: true })
+  const outside = (e: Event) => {
+    if (!menu.contains(e.target as Node)) close()
+  }
+  const key = (e: KeyboardEvent) => e.key === 'Escape' && close()
+  setTimeout(() => document.addEventListener('pointerdown', outside, true), 0)
+  document.addEventListener('keydown', key)
+  window.addEventListener('hashchange', close, { once: true })
+  function close() {
+    menu.remove()
+    document.removeEventListener('pointerdown', outside, true)
+    document.removeEventListener('keydown', key)
+    anchor.focus({ preventScroll: true })
+  }
 }
 
 /** Plays the slow clip (or the device voice, slowed down). */
@@ -97,23 +217,33 @@ export function slowButton(text: string, id?: string, label = 'ゆっくり聞�
   )
 }
 
-export function speakControls(text: string, id: string, label: string, extra?: Node) {
-  return h('div', { class: 'speak-row' }, slowButton(text, id), speakButton(text, id, label), extra ?? null)
+export function speakControls(text: string, id: string, label: string) {
+  return h('div', { class: 'speak-row' }, slowButton(text, id), speakButton(text, id, label))
 }
 
 /** The pair: 中文 on the left, 日本語 on the right, arrows between. */
-/** extra: shown next to the speaker buttons (the 録音 button on study screens). */
-export function pairCard(word: Word, script: Script, withSpeaker = true, extra?: Node) {
+/** foot: a full-width row under both cards (the word's recorder). */
+export function pairCard(word: Word, script: Script, withSpeaker = true, foot?: Node) {
   return h(
     'div',
-    { class: 'pair', 'data-testid': 'pair-card' },
-    paperCard('left', { class: 'big' }, chineseFace(word, script), withSpeaker ? speakControls(word.simplified, wordClipId(word.id), '発音を聞く', extra) : null),
+    { class: `pair ${pairBalance(word, script)}`, 'data-testid': 'pair-card' },
+    paperCard('left', { class: 'big' }, chineseFace(word, script), withSpeaker ? speakControls(word.simplified, wordClipId(word.id), '発音を聞く') : null),
     arrowStrip(),
     paperCard('right', { class: 'big' }, japaneseFace(word.ja)),
+    foot ? h('div', { class: 'pair-foot' }, foot) : null,
   )
 }
 
-export function exampleSlip(ex: Example, script: Script, wordId: string, extra?: Node) {
+/** Gives the Japanese card more room when its meaning is long and the word is short. */
+function pairBalance(word: Word, script: Script) {
+  const zh = [...hanzi(word, script)].length
+  const ja = [...word.ja].length
+  if (ja >= 7 && zh <= 3) return 'ja-wide'
+  if (ja >= 7) return 'stack'
+  return ''
+}
+
+export function exampleSlip(ex: Example, script: Script, wordId: string, foot?: Node) {
   return paperCard(
     'none',
     { class: 'slip' },
@@ -121,10 +251,11 @@ export function exampleSlip(ex: Example, script: Script, wordId: string, extra?:
       'div',
       { class: 'slip-head' },
       h('span', { class: 'slip-label' }, '例文'),
-      speakControls(ex.simplified, exampleClipId(wordId), '例文を聞く', extra),
+      speakControls(ex.simplified, exampleClipId(wordId), '例文を聞く'),
     ),
     h('div', { class: 'slip-zh' }, rubyText(ex, script, 'start')),
     h('div', { class: 'slip-ja', lang: 'ja' }, ex.ja),
+    foot ?? null,
   )
 }
 

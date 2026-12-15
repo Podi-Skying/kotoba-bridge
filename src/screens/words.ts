@@ -9,7 +9,7 @@ import { allCards, allLogs, setSuspended } from '../store'
 import { h, icons, svg } from '../ui/dom'
 import { exampleSlip, pairCard, paperCard, rubyText, toggle, topBar } from '../ui/components'
 import { speak } from '../ui/speech'
-import { recordPanel } from '../ui/recordPanel'
+import { inlineRecorder } from '../ui/recordPanel'
 import { isCustomId } from '../core/userWords'
 import { hiddenWords } from '../userLesson'
 import { openWordForm } from '../ui/wordForm'
@@ -293,11 +293,10 @@ export async function wordDetailScreen(app: App, id: string): Promise<HTMLElemen
     h(
       'section',
       { class: 'intro' },
-      pairCard(word, app.settings.script),
-      word.example ? exampleSlip(word.example, app.settings.script, word.id) : null,
+      pairCard(word, app.settings.script, true, inlineRecorder(word.id, 'word')),
+      word.example ? exampleSlip(word.example, app.settings.script, word.id, inlineRecorder(word.id, 'sentence')) : null,
     ),
     note,
-    recordPanel(word.id, !!word.example),
     records,
     actions,
   )

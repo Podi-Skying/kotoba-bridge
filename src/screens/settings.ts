@@ -1,3 +1,5 @@
+import { openSheet } from '../ui/sheet'
+import { PERMISSION_HELP } from '../ui/recordPanel'
 import { setVoiceDefault, voiceDefault } from '../recordings/voice'
 import { showReleaseNote } from '../ui/releaseNote'
 import type { App } from '../app'
@@ -166,6 +168,7 @@ export async function settingsScreen(app: App): Promise<HTMLElement> {
     fileInput,
     listSection('使い方', [
       listRow(h('span', { class: 'row-with-icon' }, rowIcon('paw', 'gold'), 'はじめにもどる（そら先生の説明）'), chevron(), { onclick: () => app.go('welcome'), 'data-testid': 'settings-welcome' }),
+      listRow(h('span', { class: 'row-with-icon' }, rowIcon('mic', 'red'), '発音れんしゅう（録音）'), chevron(), { onclick: () => recordingHelp(), 'data-testid': 'settings-rec-help' }),
       listRow(h('span', { class: 'row-with-icon' }, rowIcon('bell', 'gold'), '更新のおしらせ'), chevron(), { onclick: () => showReleaseNote(), 'data-testid': 'settings-release' }),
       listRow(h('span', { class: 'row-with-icon' }, rowIcon('book', 'wood'), 'プライバシーポリシー'), chevron(), {
         onclick: () => location.assign(`${import.meta.env.BASE_URL}privacy.html`),
@@ -173,6 +176,23 @@ export async function settingsScreen(app: App): Promise<HTMLElement> {
       }),
     ]),
   )
+}
+
+/** The help that used to sit under the recorder: kept here so the cards stay calm. */
+function recordingHelp() {
+  const p = (t: string) => h('p', { class: 'wf-hint' }, t)
+  openSheet({
+    title: '発音れんしゅう（録音）',
+    testId: 'rec-help-sheet',
+    doneLabel: '閉じる',
+    children: [
+      p('カードの「録音」を押して、お手本のように言ってみましょう。「止める」で終わり、「自分」で聞きくらべ、「保存」で残せます。'),
+      p('録音は練習用で、ボックスや成績には影響しません。この iPhone に保存され、Google でログインしていると あなたの Google ドライブ（このアプリ専用の見えないフォルダ）にも保存されます。記録のバックアップファイルには入りません。'),
+      p('お手本の声：スピーカーのボタンを長押しすると、そのカードだけ「AI の声／自分の声」を選べます。まとめて変えるときは、上の「発音の再生」で。ゆっくり再生は いつも AI の声です。'),
+      p('通話中（FaceTime など）は マイクが使えません。通話が終わってから録音してください。'),
+      p(PERMISSION_HELP),
+    ],
+  })
 }
 
 /** リマインダー: そら's messages on the home screen, the icon badge and a daily calendar reminder. */

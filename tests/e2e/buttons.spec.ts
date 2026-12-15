@@ -68,7 +68,6 @@ const screens: [string, string, ((p: Page) => Promise<void>)?][] = [
   ['home', './?demo=1#/'],
   ['words', './?demo=1#/words'],
   ['word', './?demo=1#/word/L05-W01', async (p) => {
-    await p.getByTestId('rec-toggle').click()
     await p.getByTestId('record-toggle').click()
   }],
   ['learn', './?demo=1#/learn'],
@@ -117,7 +116,6 @@ test('the 聞く button keeps its icon after playing (the broken-glyph bug)', as
     ;(window as unknown as { MediaRecorder: unknown }).MediaRecorder = FakeRecorder
   })
   await page.goto('./?demo=1#/word/L05-W01')
-  await page.getByTestId('rec-toggle').click()
   await page.getByTestId('rec-start-word').click()
   await page.waitForTimeout(500)
   await page.getByTestId('rec-stop-word').click()
@@ -125,7 +123,7 @@ test('the 聞く button keeps its icon after playing (the broken-glyph bug)', as
   await play.click()
   await play.click()
   await expect(play.locator('.icon svg')).toHaveCount(1)
-  await expect(play.locator('> span:last-child')).toHaveText(/聞く|止める/)
+  await expect(play.locator('> span:last-child')).toHaveText(/自分/)
   expect(await audit(page, 'word after play')).toEqual([])
   await play.scrollIntoViewIfNeeded()
   await page.screenshot({ path: 'docs/screens/30-pronunciation-fixed.png' })

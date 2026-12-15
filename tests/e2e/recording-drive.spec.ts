@@ -81,7 +81,7 @@ const record = async (page: Page, kind: 'word' | 'sentence') => {
   await page.getByTestId(`rec-start-${kind}`).or(page.getByTestId(`rec-again-${kind}`)).click()
   await page.waitForTimeout(500)
   await page.getByTestId(`rec-stop-${kind}`).click()
-  await expect(page.getByTestId(`rec-status-${kind}`)).toContainText('まだ保存していません')
+  await expect(page.getByTestId(`rec-${kind}`)).toHaveAttribute('data-state', 'recorded')
 }
 
 const stored = (page: Page) =>
@@ -99,8 +99,6 @@ const stored = (page: Page) =>
 test('save to Drive, record again replaces the file, delete removes it', async ({ page }) => {
   const mock = await setup(page)
   await page.goto('./?demo=1#/word/L05-W01')
-  await page.getByTestId('rec-toggle').click()
-  await expect(page.locator('.rec-body .rec-note')).toContainText('Google ドライブ')
   await record(page, 'word')
   await page.getByTestId('rec-save-word').click()
   await expect(page.getByTestId('rec-status-word')).toContainText('Google ドライブに保存しました')
@@ -114,14 +112,12 @@ test('save to Drive, record again replaces the file, delete removes it', async (
   expect(mock.recordings.map((r) => r.id)).toEqual(['rec-2'])
   expect(mock.deleted).toEqual(['rec-1'])
 
-  page.once('dialog', (d) => {
-    expect(d.message()).toContain('Google ドライブからも消えます')
-    void d.accept()
-  })
   await page.getByTestId('rec-delete-word').click()
-  await expect(page.getByTestId('rec-status-word')).toHaveText('まだ録音していません')
-  expect(mock.recordings).toHaveLength(0)
-  expect(await stored(page)).toEqual([])
+  await expect(page.getByTestId('rec-word')).toHaveAttribute('data-state', 'idle')
+  // Drive and this iPhone are cleared once 元に戻す has expired.
+  expect(mock.recordings).toHaveLength(1)
+  await expect.poll(() => mock.recordings.length, { timeout: 9000 }).toBe(0)
+  await expect.poll(() => stored(page)).toEqual([])
 })
 
 test('a recording saved on another device downloads when played', async ({ page }) => {
@@ -129,9 +125,9 @@ test('a recording saved on another device downloads when played', async ({ page 
     recordings: [{ id: 'other-1', appProperties: { kb: 'recording', wordId: 'L05-W02', kind: 'sentence', languageCode: 'zh-CN', mimeType: 'audio/mp4', durationMs: '2300', createdAt: '2026-12-15T01:00:00.000Z' } }],
   })
   await page.goto('./?demo=1#/word/L05-W02')
-  await page.getByTestId('rec-toggle').click()
-  await expect(page.getByTestId('rec-status-sentence')).toHaveText('Google ドライブに保存しました（0:02）')
-  await expect(page.getByTestId('rec-status-word')).toHaveText('まだ録音していません')
+  await expect(page.getByTestId('rec-sentence')).toHaveAttribute('data-state', 'saved')
+  await expect(page.getByTestId('rec-play-sentence')).toHaveAttribute('aria-label', /0:02/)
+  await expect(page.getByTestId('rec-word')).toHaveAttribute('data-state', 'idle')
   expect(mock.downloads).toEqual([]) // nothing downloaded until played
   await page.getByTestId('rec-play-sentence').click()
   await expect.poll(() => mock.downloads).toEqual(['other-1'])
@@ -141,7 +137,6 @@ test('a recording saved on another device downloads when played', async ({ page 
 test('expired sign-in: the draft stays, one tap signs in again', async ({ page }) => {
   const mock = await setup(page, { tokenValid: false })
   await page.goto('./?demo=1#/word/L05-W03')
-  await page.getByTestId('rec-toggle').click()
   await record(page, 'word')
   await page.getByTestId('rec-save-word').click()
   await expect(page.getByTestId('rec-status-word')).toContainText('ログインの期限が切れました')
@@ -167,6 +162,5 @@ test("another account's recordings stay hidden", async ({ page }) => {
       }),
   )
   await page.evaluate(() => (location.hash = '#/word/L05-W04'))
-  await page.getByTestId('rec-toggle').click()
-  await expect(page.getByTestId('rec-status-word')).toHaveText('まだ録音していません')
+  await expect(page.getByTestId('rec-word')).toHaveAttribute('data-state', 'idle')
 })

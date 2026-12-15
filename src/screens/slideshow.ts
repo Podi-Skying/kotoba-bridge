@@ -19,7 +19,8 @@ import { chineseFace, japaneseFace, listRow, listSection, paperCard, rubyText, s
 import { enterFrom, horizontalPager, reducedMotion, spring } from '../ui/motion'
 import { clipUrl, playSpeech, stopSpeech } from '../ui/speech'
 import { canBuildTrack, TrackPlayer } from '../ui/trackPlayer'
-import { openRecorder } from '../ui/recordPanel'
+import { inlineRecorder } from '../ui/recordPanel'
+import { stopActiveRecording } from '../recordings/recorder'
 import { wordClipId } from '../core/audio'
 import { soraImage } from '../ui/sora'
 
@@ -101,23 +102,51 @@ export async function slideshowScreen(app: App): Promise<HTMLElement> {
     loopBtn.classList.toggle('on', prefs.loop)
   }
   drawLoop()
+  // 録音: pauses and opens the recorder right under the card (no sheet).
+  const recArea = h('div', { class: 'ss-rec', 'data-testid': 'ss-rec', hidden: true })
+  let recWord = ''
+  let recChanged = false
   const recordBtn = h(
     'button',
     {
       class: 'btn secondary ss-pill ss-record',
       'data-testid': 'ss-record',
+      'aria-expanded': 'false',
+      'aria-controls': 'ss-rec',
       'aria-label': 'この単語を録音する（再生は止まります）',
-      onclick: () => {
-        const w = words[runner?.state.wordIndex ?? 0]
-        if (!w) return
-        runner?.pause()
-        // After recording, rebuild so a newly chosen own voice is used.
-        openRecorder(w.id, !!w.example, hanzi(w, settings.script), () => build(w.id))
-      },
+      onclick: () => (recArea.hidden ? openRec() : closeRec()),
     },
     svg(icons.mic),
-    h('span', {}, 'この単語を録音'),
+    h('span', {}, '録音'),
   )
+  recArea.id = 'ss-rec'
+  function openRec() {
+    const w = words[runner?.state.wordIndex ?? 0]
+    if (!w) return
+    runner?.pause()
+    recWord = w.id
+    recChanged = false
+    const changed = () => (recChanged = true)
+    recArea.replaceChildren(
+      h('p', { class: 'ss-rec-title' }, `「${hanzi(w, settings.script)}」を録音`),
+      inlineRecorder(w.id, 'word', changed, true),
+      w.example ? inlineRecorder(w.id, 'sentence', changed, true) : '',
+    )
+    recArea.hidden = false
+    recordBtn.setAttribute('aria-expanded', 'true')
+    recordBtn.classList.add('on')
+    if (!reducedMotion()) recArea.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.9,.3,1)' })
+  }
+  function closeRec() {
+    if (recArea.hidden) return
+    stopActiveRecording()
+    recArea.hidden = true
+    recArea.replaceChildren()
+    recordBtn.setAttribute('aria-expanded', 'false')
+    recordBtn.classList.remove('on')
+    // A new own voice: rebuild so the file uses it.
+    if (recChanged) build(recWord)
+  }
   const preparing = h('p', { class: 'ss-preparing', 'data-testid': 'ss-preparing', role: 'status', hidden: true }, 'じゅんびちゅう…')
   const note = h('p', { class: 'ss-note', 'data-testid': 'ss-note' }, '聞き流しは復習にはカウントされません')
   const body = h('div', { class: 'body' })
@@ -150,6 +179,7 @@ export async function slideshowScreen(app: App): Promise<HTMLElement> {
 
   function show(step: Step, index: number, dir: 1 | -1 | 0) {
     const word = words[index]
+    if (!recArea.hidden && word.id !== recWord) closeRec()
     const sameWord = word.id === shownWord
     const swap = () => {
       card.replaceChildren(faceContent(word, step.face))
@@ -222,6 +252,8 @@ export async function slideshowScreen(app: App): Promise<HTMLElement> {
 
   function onState(s: RunnerState & { preparing?: boolean }) {
     preparing.hidden = !s.preparing
+    // Playing again closes the recorder.
+    if (s.playing && !recArea.hidden) closeRec()
     playBtn.replaceChildren(svg(s.playing ? icons.pause : icons.play))
     playBtn.setAttribute('aria-label', s.playing ? '一時停止' : '再生')
     playBtn.dataset.playing = String(s.playing)
@@ -285,7 +317,7 @@ export async function slideshowScreen(app: App): Promise<HTMLElement> {
     }
     // Keep the learner's place after changing a setting.
     if (start > 0) runner!.seek(start)
-    body.replaceChildren(stage, controls, h('div', { class: 'ss-pills' }, loopBtn, recordBtn), preparing, ended, note)
+    body.replaceChildren(stage, recArea, controls, h('div', { class: 'ss-pills' }, loopBtn, recordBtn), preparing, ended, note)
     note.textContent = fileMode ? '聞き流しは復習にはカウントされません。ほかのアプリに切りかえても、画面をロックしても再生が続きます。' : '聞き流しは復習にはカウントされません'
     runner!.showCurrent()
     onState(runner!.state)

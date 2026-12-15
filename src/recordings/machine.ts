@@ -12,6 +12,7 @@ export type RecState =
   | 'permission_denied'
   | 'recording'
   | 'empty_recording' // stopped, but there was no sound data
+  | 'mic_busy' // another app (a call) holds the microphone: silence only
   | 'recorded' // a draft (kept on the device), not saved yet
   | 'uploading' // saving (phase 2: to the learner's Google Drive)
   | 'saved'
@@ -34,6 +35,7 @@ export type RecEvent =
   | { type: 'permission_denied' }
   | { type: 'stopped'; durationMs: number; bytes: number }
   | { type: 'recorder_error' }
+  | { type: 'mic_busy' }
   | { type: 'save' }
   | { type: 'save_ok' }
   | { type: 'save_failed' }
@@ -48,7 +50,7 @@ export function next(state: RecState, e: RecEvent): RecState {
       return state === 'idle' ? (e.hasRecording ? (e.saved ? 'saved' : 'recorded') : 'idle') : state
     case 'tap_record':
       // Recording again replaces the draft only when the new one is kept.
-      return ['idle', 'recorded', 'saved', 'empty_recording', 'permission_denied', 'upload_failed'].includes(state) ? 'requesting_permission' : state
+      return ['idle', 'recorded', 'saved', 'empty_recording', 'mic_busy', 'permission_denied', 'upload_failed'].includes(state) ? 'requesting_permission' : state
     case 'permission_granted':
       return state === 'requesting_permission' ? 'recording' : state
     case 'permission_denied':
@@ -58,6 +60,8 @@ export function next(state: RecState, e: RecEvent): RecState {
       return e.durationMs < MIN_DURATION_MS || e.bytes < MIN_BYTES ? 'empty_recording' : 'recorded'
     case 'recorder_error':
       return state === 'recording' || state === 'requesting_permission' ? 'empty_recording' : state
+    case 'mic_busy':
+      return state === 'recording' || state === 'requesting_permission' ? 'mic_busy' : state
     case 'save':
       return state === 'recorded' || state === 'upload_failed' ? 'uploading' : state
     case 'save_ok':
@@ -65,7 +69,7 @@ export function next(state: RecState, e: RecEvent): RecState {
     case 'save_failed':
       return state === 'uploading' ? 'upload_failed' : state
     case 'delete':
-      return ['recorded', 'saved', 'upload_failed', 'empty_recording'].includes(state) ? 'idle' : state
+      return ['recorded', 'saved', 'upload_failed', 'empty_recording', 'mic_busy'].includes(state) ? 'idle' : state
   }
 }
 
@@ -96,6 +100,7 @@ export const STATUS_TEXT: Record<RecState, string> = {
   permission_denied: 'マイクが使えません。下の方法で許可してください。',
   recording: '録音中…',
   empty_recording: '音が録れていませんでした。もう一度ためしてね。',
+  mic_busy: 'ほかのアプリ（通話など）がマイクを使っています。通話が終わってからもう一度ためしてね。',
   recorded: '録音しました（まだ保存していません）',
   uploading: '保存しています…',
   saved: '保存しました',

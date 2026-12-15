@@ -26,7 +26,7 @@ export function startUpdateWatch() {
   let pending = false
   const reloadIfCalm = () => {
     if (!pending) return
-    if (document.visibilityState === 'visible' && calmToReload(location.hash, !!document.querySelector('[data-testid="rec-sheet"]'))) {
+    if (document.visibilityState === 'visible' && calmToReload(location.hash, !!document.querySelector('.rec-inline[data-state="recording"], .rec-inline[data-state="recorded"]'))) {
       pending = false
       location.reload()
     }
