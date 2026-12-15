@@ -678,3 +678,63 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .row-with-icon.destructive { color: var(--error); }
 .list-row:disabled { color: var(--ink-3); }
 .list-label .list-label { flex: none; }
+
+/* ------------------------------------------------------------ slideshow (自動再生) */
+
+.slideshow-start { gap: var(--s-2); }
+.ss-stage { display: flex; flex-direction: column; gap: var(--s-2); }
+.ss-meta { display: flex; justify-content: space-between; align-items: center; color: var(--on-wood); font-weight: 700; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+.ss-label { padding: 2px 12px; border-radius: var(--r-pill); background: rgba(0, 0, 0, 0.22); font-size: var(--t-footnote); letter-spacing: 0.04em; }
+.ss-counter { font-variant-numeric: tabular-nums; font-size: var(--t-subhead); }
+.ss-context { min-height: 1.5em; color: var(--on-wood-2); font-size: var(--t-subhead); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+.ss-context b { font-family: var(--font-hanzi); font-size: 1.1em; color: var(--on-wood); }
+.ss-card-wrap { perspective: 1200px; touch-action: pan-y; will-change: transform; }
+.ss-card { min-height: 46vh; max-height: 420px; display: flex; align-items: center; justify-content: center; padding: var(--s-5); backface-visibility: hidden; }
+.ss-card .face .hanzi { font-size: 3.4rem; }
+.ss-card .face .hanzi.len-3 { font-size: 2.9rem; }
+.ss-card .face .hanzi.len-4 { font-size: 2.4rem; }
+.ss-card .face .hanzi.len-5 { font-size: 2rem; }
+.ss-card .face.ja { font-size: 2rem; text-align: center; }
+.ss-sentence { font-size: 1.9rem; font-weight: 600; line-height: 1.4; text-align: center; }
+.ss-sentence.ja { font-family: var(--font-hanzi); font-size: 1.5rem; }
+.ss-controls { display: flex; justify-content: space-between; align-items: center; padding: 0 var(--s-2); }
+.ss-btn { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; padding: 14px; border: 0; border-radius: 50%; background: none; color: var(--on-wood); }
+.ss-btn svg { width: 100%; height: 100%; }
+.ss-btn.small { width: 48px; height: 48px; padding: 12px; color: var(--on-wood-2); }
+.ss-btn.small.on { color: var(--wood-deep); background: var(--on-wood); }
+.ss-btn.main { width: 76px; height: 76px; padding: 22px; color: #fff; background: var(--blue); box-shadow: var(--shadow-btn); }
+.ss-btn.main[data-playing='false'] svg { transform: translateX(2px); }
+.ss-btn:active:not(:disabled) { transform: scale(0.92); background-color: rgba(255, 255, 255, 0.16); }
+.ss-btn.main:active:not(:disabled) { background: var(--blue-press); }
+.ss-btn:disabled { opacity: 0.35; }
+.ss-ended { margin: 0; text-align: center; color: var(--on-wood); font-weight: 700; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+.ss-note { margin: 0; text-align: center; color: var(--on-wood-2); font-size: var(--t-footnote); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+.ss-empty { display: flex; flex-direction: column; align-items: center; gap: var(--s-3); padding-top: var(--s-6); color: var(--on-wood); text-align: center; font-weight: 700; }
+
+/* Bottom sheet (iOS style): grabber, title + 完了, grouped lists. */
+.sheet-layer { position: fixed; inset: 0; z-index: 50; }
+.sheet-backdrop { position: absolute; inset: 0; background: rgba(20, 10, 2, 0.45); }
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 560px;
+  max-height: 86vh;
+  margin: 0 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s-2) var(--s-4) calc(env(safe-area-inset-bottom) + var(--s-5));
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  background: var(--wood-dark);
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.sheet-grabber { width: 36px; height: 5px; margin: 0 auto; border-radius: 3px; background: rgba(255, 250, 242, 0.45); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.sheet-head h2 { flex: 1; margin: 0; color: var(--on-wood); font-size: var(--t-title3); white-space: nowrap; }
+.btn.plain.sheet-done { width: auto; padding: 0 var(--s-2); color: var(--on-wood); font-weight: 700; }
+.list-row.control.stacked { flex-direction: column; align-items: stretch; gap: var(--s-2); padding: 10px var(--s-3); }
+.list-row.control.stacked .list-label { font-size: var(--t-subhead); color: var(--ink-2); }

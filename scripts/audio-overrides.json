@@ -1,4 +1,11 @@
 {
   "_comment": "Optional SSML that replaces the plain text for a clip id, e.g. to fix a polyphone: \"L05-P1-ex1\": \"这是<phoneme alphabet=\\\"sapi\\\" ph=\\\"shen 2 me 5\\\">什么</phoneme>？\". Keys starting with _ are ignored.",
-  "L05-W28-ex": "你会几<phoneme alphabet=\"sapi\" ph=\"zhong 3\">种</phoneme>外语？"
+  "L05-W28-ex": "你会几<phoneme alphabet=\"sapi\" ph=\"zhong 3\">种</phoneme>外语？",
+  "L05-W09-ex-ja": "<sub alias=\"チンタオ\">青島</sub>ビールはどうですか。",
+  "L05-W25-ja": "<sub alias=\"チンタオ\">青島</sub>ビール",
+  "L05-W25-ex-ja": "私は<sub alias=\"チンタオ\">青島</sub>ビールを飲みます。",
+  "L05-W30-ja": "問いかけの、<sub alias=\"わ\">は</sub>",
+  "L05-W03-ja": "から<sub alias=\"くる\">来る</sub>",
+  "L05-W23-ja": "<sub alias=\"あるく\">歩く</sub>、<sub alias=\"いく\">行く</sub>",
+  "L05-W21-ja": "<sub alias=\"つくる\">作る</sub>"
 }

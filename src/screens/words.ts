@@ -1,7 +1,7 @@
 import { patternExampleClipId } from '../core/audio'
 import type { App } from '../app'
 import { hanzi, wordById } from '../core/content'
-import { h } from '../ui/dom'
+import { h, icons, svg } from '../ui/dom'
 import { exampleSlip, pairCard, paperCard, rubyText, topBar } from '../ui/components'
 import { speak } from '../ui/speech'
 
@@ -12,6 +12,12 @@ export function wordsScreen(app: App): HTMLElement {
     'main',
     { class: 'screen words' },
     topBar({ title: '単語リスト', back: { label: 'ホーム', onClick: () => app.go('') }, onSettings: () => app.go('settings') }).el,
+    h(
+      'button',
+      { class: 'btn blue slideshow-start', 'data-testid': 'slideshow', onclick: () => app.go('slideshow') },
+      h('span', { class: 'icon' }, svg(icons.play)),
+      '自動再生（聞き流し）',
+    ),
     h('h2', { class: 'section-title' }, `単語（${lesson.words.length}語）`),
     h(
       'div',

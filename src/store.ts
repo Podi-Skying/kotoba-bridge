@@ -71,6 +71,10 @@ export async function allCards(): Promise<LearningCard[]> {
   return (await db()).getAll('cards')
 }
 
+export async function allLogs(): Promise<ReviewLog[]> {
+  return (await db()).getAll('logs')
+}
+
 async function log(entry: Omit<ReviewLog, 'answeredAt'>, now: Date) {
   await (await db()).add('logs', { ...entry, id: newId(), answeredAt: now.toISOString() })
   changed()

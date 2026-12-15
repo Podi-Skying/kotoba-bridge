@@ -70,5 +70,12 @@ export const icons = {
   // Google's "G" mark, in its own colours (brand guidelines: do not recolour).
   google: `<svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.6 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>`,
   checkmark: line('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
+  // Player controls (filled, like the iOS media controls).
+  play: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.6-6.8a1 1 0 0 0 0-1.8L9.6 4.3C8.9 3.9 8 4.4 8 5.2z"/></svg>`,
+  pause: `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/></svg>`,
+  next: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 6.6v10.8c0 .7.8 1.1 1.4.7l7.6-5.4a.9.9 0 0 0 0-1.4L4.9 5.9c-.6-.4-1.4 0-1.4.7zM12 6.6v10.8c0 .7.8 1.1 1.4.7l7.6-5.4a.9.9 0 0 0 0-1.4l-7.6-5.4c-.6-.4-1.4 0-1.4.7z"/></svg>`,
+  prev: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 6.6v10.8c0 .7-.8 1.1-1.4.7l-7.6-5.4a.9.9 0 0 1 0-1.4l7.6-5.4c.6-.4 1.4 0 1.4.7zM12 6.6v10.8c0 .7-.8 1.1-1.4.7L3 12.7a.9.9 0 0 1 0-1.4l7.6-5.4c.6-.4 1.4 0 1.4.7z"/></svg>`,
+  shuffle: line('<path d="M3.5 7h3.2c1.6 0 3 .8 3.9 2.1l2.8 5.8c.9 1.3 2.3 2.1 3.9 2.1h3.2"/><path d="M3.5 17h3.2c1.6 0 3-.8 3.9-2.1M13.4 9.1c.9-1.3 2.3-2.1 3.9-2.1h3.2"/><path d="m18 4.5 2.5 2.5L18 9.5M18 14.5l2.5 2.5-2.5 2.5"/>'),
+  sliders: line('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),
   check: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 }

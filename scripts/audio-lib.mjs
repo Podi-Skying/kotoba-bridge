@@ -3,10 +3,11 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { speakItems, slowClipId } from '../src/core/audio.ts'
+import { japaneseItems, speakItems, slowClipId } from '../src/core/audio.ts'
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 export const CLIP_DIR = join(ROOT, 'public/audio/zh')
+export const JA_CLIP_DIR = join(ROOT, 'public/audio/ja')
 export const MANIFEST_PATH = join(ROOT, 'public/audio/manifest.json')
 export const RECORDINGS_DIR = join(ROOT, 'recordings')
 const LESSONS = ['src/content/lesson05.json']
@@ -14,6 +15,11 @@ const LESSONS = ['src/content/lesson05.json']
 /** Every speakable item in every lesson. */
 export function allItems() {
   return LESSONS.flatMap((p) => speakItems(JSON.parse(readFileSync(join(ROOT, p), 'utf8'))))
+}
+
+/** Japanese meanings of every word and word example, for the slideshow. */
+export function allJapaneseItems() {
+  return LESSONS.flatMap((p) => japaneseItems(JSON.parse(readFileSync(join(ROOT, p), 'utf8'))))
 }
 
 export { slowClipId }
@@ -28,7 +34,7 @@ export function writeManifest(manifest) {
   writeFileSync(MANIFEST_PATH, `${JSON.stringify({ version: 1, clips: sorted }, null, 2)}\n`)
 }
 
-export const clipPath = (clipId) => join(CLIP_DIR, `${clipId}.mp3`)
+export const clipPath = (clipId, lang = 'zh') => join(lang === 'ja' ? JA_CLIP_DIR : CLIP_DIR, `${clipId}.mp3`)
 
 /** Reads KEY=value lines from .env.local (never committed) into process.env. */
 export function loadEnvLocal() {

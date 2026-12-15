@@ -53,27 +53,48 @@ export function onVoicesReady(cb: () => void) {
   s.addEventListener?.('voiceschanged', cb, { once: true })
 }
 
-function speakWithDevice(text: string, slow: boolean) {
+function japaneseVoice(): SpeechSynthesisVoice | undefined {
   const s = synth()
-  if (!s) return
-  const voices = chineseVoices()
-  const voice = voices.find((v) => v.voiceURI === preferredURI) ?? voices[0]
-  if (!voice) return
-  try {
-    s.cancel()
-    const u = new SpeechSynthesisUtterance(text)
-    u.voice = voice
-    u.lang = voice.lang
-    u.rate = slow ? 0.55 : 0.85
-    s.speak(u)
-  } catch {
-    // Silent fallback.
-  }
+  return s?.getVoices().find((v) => v.lang.replace('_', '-').toLowerCase().startsWith('ja'))
 }
+
+/** Device voice; resolves when the utterance ends (at once if there is no voice). */
+function speakWithDevice(text: string, slow: boolean, lang: 'zh' | 'ja' = 'zh'): Promise<void> {
+  const s = synth()
+  if (!s) return Promise.resolve()
+  const voices = chineseVoices()
+  const voice = lang === 'ja' ? japaneseVoice() : (voices.find((v) => v.voiceURI === preferredURI) ?? voices[0])
+  if (!voice) return Promise.resolve()
+  return new Promise((resolve) => {
+    try {
+      s.cancel()
+      const u = new SpeechSynthesisUtterance(text)
+      u.voice = voice
+      u.lang = voice.lang
+      u.rate = lang === 'ja' ? 1 : slow ? 0.55 : 0.85
+      u.onend = () => resolve()
+      u.onerror = () => resolve()
+      s.speak(u)
+    } catch {
+      resolve() // Silent fallback.
+    }
+  })
+}
+
+// The sound playing now, so a newer one (or stopSpeech) can end it.
+let finishCurrent: (() => void) | null = null
 
 function stop() {
   player?.pause()
   synth()?.cancel()
+  finishCurrent?.()
+  finishCurrent = null
+}
+
+/** Stops whatever is being read aloud. */
+export function stopSpeech() {
+  playToken++
+  stop()
 }
 
 export interface SpeakOptions {
@@ -83,19 +104,43 @@ export interface SpeakOptions {
 }
 
 export function speak(text: string, opts: SpeakOptions = {}) {
+  void playSpeech(text, opts)
+}
+
+/**
+ * Reads text aloud and resolves when it has finished, failed or been
+ * stopped (by stopSpeech or a newer sound). Never rejects.
+ */
+export function playSpeech(text: string, opts: SpeakOptions & { lang?: 'zh' | 'ja' } = {}): Promise<void> {
   const slow = opts.slow ?? false
+  const lang = opts.lang ?? 'zh'
   stop()
-  const url = opts.id ? resolveClip(manifest, opts.id, slow, import.meta.env.BASE_URL) : null
-  if (!url) {
-    speakWithDevice(text, slow)
-    return
-  }
-  player ??= new Audio()
   const token = ++playToken
-  player.src = url
-  player.dataset.clip = url
-  // If the file is missing or playback is blocked, use the device voice.
-  player.play().catch(() => {
-    if (token === playToken) speakWithDevice(text, slow)
+  const url = opts.id ? resolveClip(manifest, opts.id, slow, import.meta.env.BASE_URL) : null
+  return new Promise<void>((resolve) => {
+    let done = false
+    const finish = () => {
+      if (done) return
+      done = true
+      clearTimeout(guard)
+      if (finishCurrent === finish) finishCurrent = null
+      resolve()
+    }
+    finishCurrent = finish
+    // Never hang on a sound that neither ends nor fails.
+    const guard = setTimeout(finish, 20_000)
+    const device = () => {
+      if (token === playToken) void speakWithDevice(text, slow, lang).then(finish)
+      else finish()
+    }
+    if (!url) return device()
+    player ??= new Audio()
+    const p = player
+    p.src = url
+    p.dataset.clip = url
+    p.onended = () => token === playToken && finish()
+    p.onerror = () => token === playToken && device()
+    // If the file is missing or playback is blocked, use the device voice.
+    p.play().catch(device)
   })
 }

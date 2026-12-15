@@ -70,6 +70,7 @@ The 🐢 button plays the slow clip, or the device voice at a slow rate.
 
    It creates only missing clips and never replaces a `human` clip. Use `--force` to regenerate TTS clips, `--only <ids>` for some, and set `AZURE_SPEECH_VOICE` to change the voice (default `zh-CN-XiaoxiaoNeural`).
 3. To fix a misread character, add SSML for that clip id to `scripts/audio-overrides.json`.
+4. The slideshow (自動再生) also reads each Japanese meaning. Those clips live in `public/audio/ja/` (ids ending in `-ja`) and are made with `npm run audio:gen -- --lang ja` (default voice `ja-JP-NanamiNeural`, `AZURE_SPEECH_VOICE_JA` to change it; no slow clips).
 
 ### Human recordings
 

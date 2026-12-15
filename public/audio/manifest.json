@@ -55,8 +55,16 @@
     "L05-W01-ex": {
       "source": "tts"
     },
+    "L05-W01-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W01-ex-slow": {
       "source": "tts"
+    },
+    "L05-W01-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W01-slow": {
       "source": "tts"
@@ -67,8 +75,16 @@
     "L05-W02-ex": {
       "source": "tts"
     },
+    "L05-W02-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W02-ex-slow": {
       "source": "tts"
+    },
+    "L05-W02-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W02-slow": {
       "source": "tts"
@@ -79,8 +95,16 @@
     "L05-W03-ex": {
       "source": "tts"
     },
+    "L05-W03-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W03-ex-slow": {
       "source": "tts"
+    },
+    "L05-W03-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W03-slow": {
       "source": "tts"
@@ -91,8 +115,16 @@
     "L05-W04-ex": {
       "source": "tts"
     },
+    "L05-W04-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W04-ex-slow": {
       "source": "tts"
+    },
+    "L05-W04-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W04-slow": {
       "source": "tts"
@@ -103,8 +135,16 @@
     "L05-W05-ex": {
       "source": "tts"
     },
+    "L05-W05-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W05-ex-slow": {
       "source": "tts"
+    },
+    "L05-W05-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W05-slow": {
       "source": "tts"
@@ -115,8 +155,16 @@
     "L05-W06-ex": {
       "source": "tts"
     },
+    "L05-W06-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W06-ex-slow": {
       "source": "tts"
+    },
+    "L05-W06-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W06-slow": {
       "source": "tts"
@@ -127,8 +175,16 @@
     "L05-W07-ex": {
       "source": "tts"
     },
+    "L05-W07-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W07-ex-slow": {
       "source": "tts"
+    },
+    "L05-W07-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W07-slow": {
       "source": "tts"
@@ -139,8 +195,16 @@
     "L05-W08-ex": {
       "source": "tts"
     },
+    "L05-W08-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W08-ex-slow": {
       "source": "tts"
+    },
+    "L05-W08-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W08-slow": {
       "source": "tts"
@@ -151,8 +215,16 @@
     "L05-W09-ex": {
       "source": "tts"
     },
+    "L05-W09-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W09-ex-slow": {
       "source": "tts"
+    },
+    "L05-W09-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W09-slow": {
       "source": "tts"
@@ -163,8 +235,16 @@
     "L05-W10-ex": {
       "source": "tts"
     },
+    "L05-W10-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W10-ex-slow": {
       "source": "tts"
+    },
+    "L05-W10-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W10-slow": {
       "source": "tts"
@@ -175,8 +255,16 @@
     "L05-W11-ex": {
       "source": "tts"
     },
+    "L05-W11-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W11-ex-slow": {
       "source": "tts"
+    },
+    "L05-W11-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W11-slow": {
       "source": "tts"
@@ -187,8 +275,16 @@
     "L05-W12-ex": {
       "source": "tts"
     },
+    "L05-W12-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W12-ex-slow": {
       "source": "tts"
+    },
+    "L05-W12-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W12-slow": {
       "source": "tts"
@@ -199,8 +295,16 @@
     "L05-W13-ex": {
       "source": "tts"
     },
+    "L05-W13-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W13-ex-slow": {
       "source": "tts"
+    },
+    "L05-W13-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W13-slow": {
       "source": "tts"
@@ -211,8 +315,16 @@
     "L05-W14-ex": {
       "source": "tts"
     },
+    "L05-W14-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W14-ex-slow": {
       "source": "tts"
+    },
+    "L05-W14-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W14-slow": {
       "source": "tts"
@@ -223,8 +335,16 @@
     "L05-W15-ex": {
       "source": "tts"
     },
+    "L05-W15-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W15-ex-slow": {
       "source": "tts"
+    },
+    "L05-W15-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W15-slow": {
       "source": "tts"
@@ -235,8 +355,16 @@
     "L05-W16-ex": {
       "source": "tts"
     },
+    "L05-W16-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W16-ex-slow": {
       "source": "tts"
+    },
+    "L05-W16-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W16-slow": {
       "source": "tts"
@@ -247,8 +375,16 @@
     "L05-W17-ex": {
       "source": "tts"
     },
+    "L05-W17-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W17-ex-slow": {
       "source": "tts"
+    },
+    "L05-W17-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W17-slow": {
       "source": "tts"
@@ -259,8 +395,16 @@
     "L05-W18-ex": {
       "source": "tts"
     },
+    "L05-W18-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W18-ex-slow": {
       "source": "tts"
+    },
+    "L05-W18-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W18-slow": {
       "source": "tts"
@@ -271,8 +415,16 @@
     "L05-W19-ex": {
       "source": "tts"
     },
+    "L05-W19-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W19-ex-slow": {
       "source": "tts"
+    },
+    "L05-W19-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W19-slow": {
       "source": "tts"
@@ -283,8 +435,16 @@
     "L05-W20-ex": {
       "source": "tts"
     },
+    "L05-W20-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W20-ex-slow": {
       "source": "tts"
+    },
+    "L05-W20-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W20-slow": {
       "source": "tts"
@@ -295,8 +455,16 @@
     "L05-W21-ex": {
       "source": "tts"
     },
+    "L05-W21-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W21-ex-slow": {
       "source": "tts"
+    },
+    "L05-W21-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W21-slow": {
       "source": "tts"
@@ -307,8 +475,16 @@
     "L05-W22-ex": {
       "source": "tts"
     },
+    "L05-W22-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W22-ex-slow": {
       "source": "tts"
+    },
+    "L05-W22-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W22-slow": {
       "source": "tts"
@@ -319,8 +495,16 @@
     "L05-W23-ex": {
       "source": "tts"
     },
+    "L05-W23-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W23-ex-slow": {
       "source": "tts"
+    },
+    "L05-W23-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W23-slow": {
       "source": "tts"
@@ -331,8 +515,16 @@
     "L05-W24-ex": {
       "source": "tts"
     },
+    "L05-W24-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W24-ex-slow": {
       "source": "tts"
+    },
+    "L05-W24-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W24-slow": {
       "source": "tts"
@@ -343,8 +535,16 @@
     "L05-W25-ex": {
       "source": "tts"
     },
+    "L05-W25-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W25-ex-slow": {
       "source": "tts"
+    },
+    "L05-W25-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W25-slow": {
       "source": "tts"
@@ -355,8 +555,16 @@
     "L05-W26-ex": {
       "source": "tts"
     },
+    "L05-W26-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W26-ex-slow": {
       "source": "tts"
+    },
+    "L05-W26-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W26-slow": {
       "source": "tts"
@@ -367,8 +575,16 @@
     "L05-W27-ex": {
       "source": "tts"
     },
+    "L05-W27-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W27-ex-slow": {
       "source": "tts"
+    },
+    "L05-W27-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W27-slow": {
       "source": "tts"
@@ -379,8 +595,16 @@
     "L05-W28-ex": {
       "source": "tts"
     },
+    "L05-W28-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W28-ex-slow": {
       "source": "tts"
+    },
+    "L05-W28-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W28-slow": {
       "source": "tts"
@@ -391,8 +615,16 @@
     "L05-W29-ex": {
       "source": "tts"
     },
+    "L05-W29-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W29-ex-slow": {
       "source": "tts"
+    },
+    "L05-W29-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W29-slow": {
       "source": "tts"
@@ -403,8 +635,16 @@
     "L05-W30-ex": {
       "source": "tts"
     },
+    "L05-W30-ex-ja": {
+      "source": "tts",
+      "lang": "ja"
+    },
     "L05-W30-ex-slow": {
       "source": "tts"
+    },
+    "L05-W30-ja": {
+      "source": "tts",
+      "lang": "ja"
     },
     "L05-W30-slow": {
       "source": "tts"

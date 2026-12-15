@@ -4,6 +4,8 @@ import {
   parseManifest,
   rankVoices,
   resolveClip,
+  japaneseItems,
+  japaneseSpeech,
   speakItems,
   voiceQualityLabel,
   type AudioManifest,
@@ -85,5 +87,32 @@ describe('voice ranking', () => {
     expect(voiceQualityLabel(voices[3])).toBe('プレミアム')
     expect(voiceQualityLabel(voices[4])).toBe('拡張')
     expect(voiceQualityLabel(voices[2])).toBe('')
+  })
+})
+
+describe('Japanese meanings', () => {
+  it('resolves ja clips from audio/ja and keeps lang when parsing', () => {
+    const m = parseManifest({ version: 1, clips: { 'L05-W01-ja': { source: 'tts', lang: 'ja' }, 'L05-W02-ja': { source: 'tts', lang: 'xx' } } })
+    expect(m.clips['L05-W01-ja']).toEqual({ source: 'tts', lang: 'ja' })
+    expect(m.clips['L05-W02-ja']).toEqual({ source: 'tts' })
+    expect(resolveClip(m, 'L05-W01-ja', false, '/kb/')).toBe('/kb/audio/ja/L05-W01-ja.mp3')
+  })
+
+  it('reads aloud without the eye-only marks', () => {
+    expect(japaneseSpeech('〜から来る')).toBe('から来る')
+    expect(japaneseSpeech('なに・どんな')).toBe('なに、どんな')
+    expect(japaneseSpeech('（飲んで）おいしい')).toBe('飲んで、おいしい')
+  })
+
+  it('has one clip per word and per word example', () => {
+    const items = japaneseItems(LESSON_5)
+    expect(items).toHaveLength(LESSON_5.words.length + LESSON_5.words.filter((w) => w.example).length)
+    expect(items.every((i) => i.id.endsWith('-ja') && i.text)).toBe(true)
+  })
+
+  it('every Japanese clip is in the manifest', async () => {
+    const { readFileSync } = await import('node:fs')
+    const m = parseManifest(JSON.parse(readFileSync('public/audio/manifest.json', 'utf8')))
+    for (const i of japaneseItems(LESSON_5)) expect(m.clips[i.id], i.id).toEqual({ source: 'tts', lang: 'ja' })
   })
 })

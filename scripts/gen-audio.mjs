@@ -4,13 +4,16 @@
 //   node scripts/gen-audio.mjs --dry-run  list what would be generated; no key needed
 //   node scripts/gen-audio.mjs --force    regenerate TTS clips too
 //   node scripts/gen-audio.mjs --only L05-W01,L05-W01-ex
+//   node scripts/gen-audio.mjs --lang ja  Japanese meanings for the slideshow
+//                                         (ja-JP-NanamiNeural, no slow clips)
 //
 // Azure needs AZURE_SPEECH_KEY and AZURE_SPEECH_REGION, from the environment
 // or from .env.local (git-ignored). Clips recorded by a person
 // (source "human" in the manifest) are never overwritten.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { CLIP_DIR, ROOT, allItems, clipPath, loadEnvLocal, readManifest, slowClipId, writeManifest } from './audio-lib.mjs'
+import { dirname } from 'node:path'
+import { ROOT, allItems, allJapaneseItems, clipPath, loadEnvLocal, readManifest, slowClipId, writeManifest } from './audio-lib.mjs'
 
 const args = process.argv.slice(2)
 const flag = (name) => args.includes(name)
@@ -22,6 +25,7 @@ const dryRun = flag('--dry-run')
 const force = flag('--force')
 const only = option('--only')?.split(',')
 const providerName = option('--provider') ?? 'azure'
+const lang = option('--lang') === 'ja' ? 'ja' : 'zh'
 
 const escapeXml = (s) => s.replace(/[<>&'"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' })[c])
 
@@ -35,15 +39,18 @@ const providers = {
   azure: () => {
     const key = process.env.AZURE_SPEECH_KEY
     const region = process.env.AZURE_SPEECH_REGION
-    const voice = process.env.AZURE_SPEECH_VOICE ?? 'zh-CN-XiaoxiaoNeural'
+    const voice = lang === 'ja' ? (process.env.AZURE_SPEECH_VOICE_JA ?? 'ja-JP-NanamiNeural') : (process.env.AZURE_SPEECH_VOICE ?? 'zh-CN-XiaoxiaoNeural')
+    const xmlLang = lang === 'ja' ? 'ja-JP' : 'zh-CN'
     return {
       name: `azure ${voice}`,
       check: () => (key && region ? null : 'AZURE_SPEECH_KEY and AZURE_SPEECH_REGION are not set (see README, "Pronunciation audio").'),
       async synthesize(fragment, slow) {
         // A slightly slower normal rate suits a beginner; slow is for shadowing.
+        // Japanese is the learner's own language: natural speed.
+        const rate = lang === 'ja' ? '0%' : slow ? '-40%' : '-10%'
         const ssml =
-          `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="zh-CN">` +
-          `<voice name="${voice}"><prosody rate="${slow ? '-40%' : '-10%'}">${fragment}</prosody></voice></speak>`
+          `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${xmlLang}">` +
+          `<voice name="${voice}"><prosody rate="${rate}">${fragment}</prosody></voice></speak>`
         const res = await fetch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`, {
           method: 'POST',
           headers: {
@@ -73,13 +80,13 @@ const overrides = JSON.parse(readFileSync(join(ROOT, 'scripts/audio-overrides.js
 const manifest = readManifest()
 
 const jobs = []
-for (const item of allItems()) {
-  for (const slow of [false, true]) {
+for (const item of lang === 'ja' ? allJapaneseItems() : allItems()) {
+  for (const slow of lang === 'ja' ? [false] : [false, true]) {
     const clipId = slow ? slowClipId(item.id) : item.id
     if (only && !only.includes(clipId) && !only.includes(item.id)) continue
     const info = manifest.clips[clipId]
     if (info?.source === 'human') continue
-    if (info && existsSync(clipPath(clipId)) && !force) continue
+    if (info && existsSync(clipPath(clipId, lang)) && !force) continue
     jobs.push({ clipId, slow, fragment: overrides[item.id] ?? escapeXml(item.text), text: item.text })
   }
 }
@@ -99,12 +106,12 @@ if (problem) {
   process.exit(1)
 }
 
-mkdirSync(CLIP_DIR, { recursive: true })
+mkdirSync(dirname(clipPath('x', lang)), { recursive: true })
 let done = 0
 for (const j of jobs) {
   const mp3 = await provider.synthesize(j.fragment, j.slow)
-  writeFileSync(clipPath(j.clipId), mp3)
-  manifest.clips[j.clipId] = { source: 'tts' }
+  writeFileSync(clipPath(j.clipId, lang), mp3)
+  manifest.clips[j.clipId] = lang === 'ja' ? { source: 'tts', lang: 'ja' } : { source: 'tts' }
   writeManifest(manifest) // save after each clip so an interrupted run keeps its work
   done++
   console.log(`${done}/${jobs.length} ${j.clipId} ${j.text} (${Math.round(mp3.length / 1024)} KB)`)

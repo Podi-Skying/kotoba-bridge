@@ -1,7 +1,8 @@
 // Pre-made audio clips for words and example sentences.
 //
 // Clip files live in public/audio/zh/<clipId>.mp3, with an optional slow
-// variant <clipId>-slow.mp3. public/audio/manifest.json lists which files
+// variant <clipId>-slow.mp3. Japanese meanings (for the slideshow) live in
+// public/audio/ja/<clipId>.mp3 with ids ending in -ja. public/audio/manifest.json lists which files
 // exist and where each came from (tts or a human recording). The app plays a
 // listed clip and falls back to the device voice when there is none.
 //
@@ -11,8 +12,12 @@ import type { Lesson } from './content'
 
 export type ClipSource = 'tts' | 'human'
 
+export type ClipLang = 'zh' | 'ja'
+
 export interface ClipInfo {
   source: ClipSource
+  /** Folder under audio/; missing means zh. */
+  lang?: ClipLang
 }
 
 export interface AudioManifest {
@@ -38,6 +43,30 @@ export const wordClipId = (wordId: string) => wordId
 export const exampleClipId = (wordId: string) => `${wordId}-ex`
 export const patternExampleClipId = (patternId: string, index: number) => `${patternId}-ex${index + 1}`
 export const slowClipId = (id: string) => `${id}${SLOW_SUFFIX}`
+export const japaneseClipId = (id: string) => `${id}-ja`
+
+/**
+ * The Japanese meaning as it should be read aloud: the 〜 placeholder and
+ * brackets are for the eye only; ・ between alternatives becomes a pause.
+ */
+export function japaneseSpeech(ja: string): string {
+  return ja
+    .replace(/[〜～]/g, '')
+    .replace(/[（(]([^）)]*)[）)]/g, '$1、')
+    .replace(/・/g, '、')
+    .replace(/、+$/, '')
+    .trim()
+}
+
+/** Japanese meanings of every word and word example (slideshow audio). */
+export function japaneseItems(lesson: Lesson): SpeakItem[] {
+  const items: SpeakItem[] = []
+  for (const w of lesson.words) {
+    items.push({ id: japaneseClipId(wordClipId(w.id)), text: japaneseSpeech(w.ja), pinyin: '', ja: w.ja })
+    if (w.example) items.push({ id: japaneseClipId(exampleClipId(w.id)), text: japaneseSpeech(w.example.ja), pinyin: '', ja: w.example.ja })
+  }
+  return items
+}
 
 /** Every word, word example and grammar example in a lesson, in lesson order. */
 export function speakItems(lesson: Lesson): SpeakItem[] {
@@ -61,8 +90,8 @@ export function parseManifest(raw: unknown): AudioManifest {
   if (r.version !== 1 || !r.clips || typeof r.clips !== 'object') return EMPTY_MANIFEST
   const clips: Record<string, ClipInfo> = {}
   for (const [id, info] of Object.entries(r.clips as Record<string, unknown>)) {
-    const source = (info as { source?: unknown } | null)?.source
-    if (/^[A-Za-z0-9-]+$/.test(id) && (source === 'tts' || source === 'human')) clips[id] = { source }
+    const { source, lang } = (info ?? {}) as { source?: unknown; lang?: unknown }
+    if (/^[A-Za-z0-9-]+$/.test(id) && (source === 'tts' || source === 'human')) clips[id] = lang === 'ja' ? { source, lang } : { source }
   }
   return { version: 1, clips }
 }
@@ -74,8 +103,9 @@ export function parseManifest(raw: unknown): AudioManifest {
  */
 export function resolveClip(manifest: AudioManifest, id: string, slow: boolean, base: string): string | null {
   const clipId = slow ? slowClipId(id) : id
-  if (!manifest.clips[clipId]) return null
-  return `${base.endsWith('/') ? base : `${base}/`}audio/zh/${clipId}.mp3`
+  const info = manifest.clips[clipId]
+  if (!info) return null
+  return `${base.endsWith('/') ? base : `${base}/`}audio/${info.lang ?? 'zh'}/${clipId}.mp3`
 }
 
 /** Minimal shape of a speechSynthesis voice, so ranking can be tested in Node. */
