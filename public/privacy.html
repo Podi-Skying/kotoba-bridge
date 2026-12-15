@@ -46,7 +46,7 @@
       <li>学習の記録（単語カードの進み具合、答えの記録、設定）は、お使いの端末のブラウザの中と、ログインした場合はあなたの Google ドライブの本アプリ専用フォルダに保存されます。</li>
       <li>ことばブリッジのリマインダー（そら先生のメッセージ、アイコンの数字）は端末の中だけで作られます。カレンダーの予定は、あなたが自分でカレンダーに追加する固定のファイルで、記録は含みません。</li>
       <li>ことばブリッジで「通知」をオンにした場合だけ、毎日のお知らせを送るための小さなサーバー（Cloudflare Workers）に次のものを送ります：この iPhone の匿名の通知用アドレス（Apple が発行するもので、名前やメールは含みません）、通知の時刻とタイムゾーン、これから7日間の復習の枚数、その日の復習の単語を最大3つ（漢字とピンイン）。名前・メール・Google アカウント・答えの記録は送りません。</li>
-      <li>発音れんしゅう：「録音する」を押したときだけマイクを使います。録音はこの端末の中（ブラウザのデータベース）だけに保存され、どこにも送られません。記録のバックアップファイルにも入りません。単語ページの「削除」でいつでも消せます。採点はしません。</li>
+      <li>発音れんしゅう：「録音する」を押したときだけマイクを使います。録音はまずこの端末の中（ブラウザのデータベース）に保存されます。Google にログインしているときに「保存する」を押すと、あなたの Google ドライブの、このアプリ専用の見えないフォルダ（アプリデータ）にも保存され、同じアカウントのほかの端末で聞けます。開発者や第三者のサーバーには送られません。記録のバックアップファイルにも入りません。単語ページの「削除」で、この端末とドライブの両方から消せます。ほかの Google アカウントで保存した録音は表示されません。採点はしません。</li>
       <li>これ以外に、記録が開発者や第三者のサーバーに送られることはありません。</li>
       <li>情報を共有・販売することはなく、広告やトラッキングも使っていません。</li>
     </ul>
@@ -75,7 +75,7 @@
       <li>Your learning progress (flash-card progress, answer history and settings) is stored in your browser on your device and, if you sign in, in the app's hidden folder in your own Google Drive.</li>
       <li>Kotoba Bridge's reminders (そら's messages and the icon badge) are made on your device only. The calendar reminder is a fixed file that you add to your calendar yourself; it contains none of your data.</li>
       <li>Only if you turn on notifications in Kotoba Bridge, a small server (Cloudflare Workers) that sends the daily reminder receives: this iPhone's anonymous push address (issued by Apple, with no name or email), the reminder time and time zone, the number of reviews for the next 7 days, and up to 3 of that day's review words (hanzi and pinyin). Never your name, email, Google account or answer history.</li>
-      <li>Pronunciation practice: the microphone is used only while you tap 録音する. Recordings are stored only on this device (in the browser's database), are not uploaded anywhere, and are not part of the backup file. Delete one any time with 削除 on the word page. Recordings are never scored.</li>
+      <li>Pronunciation practice: the microphone is used only while you tap 録音する. Recordings are first stored on this device (in the browser's database). When you are signed in with Google and tap 保存する, the recording is also saved to your own Google Drive, in this app's hidden app-data folder, so you can play it on your other devices signed in to the same account. It is never sent to the developer's or any third party's server, and it is not part of the backup file. 削除 on the word page deletes it from both this device and Drive. Recordings saved under another Google account are not shown. Recordings are never scored.</li>
       <li>Apart from that, your data is never sent to the developer's or any third party's server.</li>
       <li>We do not share or sell any information, and the apps use no advertising or tracking.</li>
     </ul>
@@ -104,7 +104,7 @@
       <li>學習紀錄（單字卡進度、作答紀錄、設定）存放在你裝置的瀏覽器中；若有登入，也會存放在你自己 Google 雲端硬碟的本 App 專用資料夾。</li>
       <li>ことばブリッジ的提醒（そら老師的訊息、圖示上的數字）只在你的裝置上產生。行事曆提醒是由你自己加入行事曆的固定檔案，不含任何學習紀錄。</li>
       <li>只有在ことばブリッジ開啟「通知」時，才會傳送以下資料給發送每日提醒的小型伺服器（Cloudflare Workers）：這支 iPhone 的匿名推播位址（由 Apple 發給，不含姓名或 Email）、提醒時間與時區、未來 7 天的複習張數，以及當天最多 3 個要複習的單字（漢字和拼音）。不會傳送姓名、Email、Google 帳號或作答紀錄。</li>
-      <li>發音練習：只有按下「録音する」時才會使用麥克風。錄音只存在這台裝置裡（瀏覽器的資料庫），不會上傳到任何地方，也不會放進備份檔。隨時可以在單字頁按「削除」刪除。不會評分。</li>
+      <li>發音練習：只有按下「録音する」時才會使用麥克風。錄音會先存在這台裝置裡（瀏覽器的資料庫）。登入 Google 時按「保存する」，錄音也會存到你自己的 Google 雲端硬碟中，這個 App 專用的隱藏資料夾（應用程式資料），同一個帳號的其他裝置也能播放。不會傳送到開發者或任何第三方的伺服器，也不會放進備份檔。在單字頁按「削除」會同時從這台裝置和雲端硬碟刪除。用其他 Google 帳號保存的錄音不會顯示。不會評分。</li>
       <li>除此之外，你的資料不會傳送到開發者或任何第三方的伺服器。</li>
       <li>我們不會分享或出售任何資訊，也沒有使用廣告或追蹤。</li>
     </ul>

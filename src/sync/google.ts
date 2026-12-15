@@ -151,7 +151,7 @@ export async function signOutGoogle() {
   }
 }
 
-async function api(path: string, init: RequestInit & { token: string }) {
+export async function api(path: string, init: RequestInit & { token: string }) {
   const res = await fetch(path, { ...init, headers: { Authorization: `Bearer ${init.token}`, ...(init.headers ?? {}) } });
   if (res.status === 401) setToken(null);
   if (!res.ok) {

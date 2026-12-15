@@ -19,6 +19,10 @@ export interface UserRecording {
   createdAt: string
   /** false: a draft, kept so a reload or a failed save loses nothing. */
   saved: boolean
+  /** Set once saved to Google Drive (this copy is then a cache). */
+  driveFileId?: string
+  /** The Google account it was saved under; shown only while that account is signed in. */
+  owner?: string
 }
 
 // Stored as bytes, not a Blob: some WebKit modes (private browsing, test
@@ -53,10 +57,10 @@ export async function putRecording(r: Omit<UserRecording, 'key'>): Promise<UserR
   return rec
 }
 
-export async function markSaved(wordId: string, kind: RecordingKind): Promise<void> {
+export async function markSaved(wordId: string, kind: RecordingKind, cloud: { driveFileId?: string; owner?: string } = {}): Promise<void> {
   const d = await db()
   const r = await d.get('recordings', recordingKey(wordId, kind))
-  if (r) await d.put('recordings', { ...r, saved: true })
+  if (r) await d.put('recordings', { ...r, saved: true, driveFileId: cloud.driveFileId, owner: cloud.owner })
 }
 
 export async function deleteRecording(wordId: string, kind: RecordingKind): Promise<void> {

@@ -6,6 +6,9 @@
 import { canRecord, startRecording, type Session, type StartError } from '../recordings/recorder'
 import { clock, limitFor, MIN_BYTES, MIN_DURATION_MS, next, STATUS_TEXT, type RecEvent, type RecordingKind, type RecState } from '../recordings/machine'
 import { deleteRecording, getRecording, markSaved, putRecording, type UserRecording } from '../recordings/store'
+import { cloudAccount, deleteFromDrive, downloadFromDrive, needsSignIn, remoteIndex, saveToDrive } from '../recordings/cloud'
+import { visibleTo, type RemoteRecording } from '../recordings/remote'
+import { signIn } from '../sync/sync'
 import { stopSpeech } from './speech'
 import { h, icons, svg } from './dom'
 
@@ -29,6 +32,12 @@ function recordRow(wordId: string, kind: RecordingKind): HTMLElement {
   const limit = limitFor(kind)
   let state: RecState = canRecord() ? 'idle' : 'unsupported'
   let rec: UserRecording | undefined
+  /** Saved in Drive but not downloaded to this device yet. */
+  let remote: RemoteRecording | undefined
+  /** Why the last save failed: the Google sign-in ran out, or anything else. */
+  let failure: 'sign-in' | 'other' | null = null
+  /** The Drive file a new recording replaces once saved. */
+  let previousRemoteId: string | undefined
   let session: Session | null = null
   let elapsed = 0
 
@@ -62,7 +71,15 @@ function recordRow(wordId: string, kind: RecordingKind): HTMLElement {
 
   function draw() {
     row.dataset.state = state
-    status.textContent = state === 'recorded' || state === 'saved' ? `${STATUS_TEXT[state]}（${clock(rec?.durationMs ?? 0)}）` : STATUS_TEXT[state]
+    const ms = rec?.durationMs ?? remote?.durationMs ?? 0
+    status.textContent =
+      state === 'saved'
+        ? `${rec?.driveFileId || remote ? 'Google ドライブに保存しました' : 'このiPhoneに保存しました'}（${clock(ms)}）`
+        : state === 'recorded'
+          ? `${STATUS_TEXT[state]}（${clock(ms)}）`
+          : state === 'upload_failed' && failure === 'sign-in'
+            ? 'Google のログインの期限が切れました。録音はこのiPhoneに残っています。'
+            : STATUS_TEXT[state]
     meter.hidden = state !== 'recording'
     drawTime()
     help.hidden = state !== 'permission_denied'
@@ -76,7 +93,9 @@ function recordRow(wordId: string, kind: RecordingKind): HTMLElement {
     if (has) {
       b.push(btn('聞く', 'play', 'blue', listen, 'rec-play', `自分の${KIND_LABEL[kind]}の録音を聞く`))
       if (state === 'recorded') b.push(btn('保存する', 'checkmark', 'green', save, 'rec-save'))
-      if (state === 'upload_failed') b.push(btn('もう一度保存', 'sync', 'green', save, 'rec-save'))
+      if (state === 'upload_failed' && failure === 'sign-in')
+        b.push(btn('もう一度ログイン', 'sync', 'green', () => void signIn().catch(() => {}), 'rec-sign-in', 'Google にもう一度ログイン'))
+      else if (state === 'upload_failed') b.push(btn('もう一度保存', 'sync', 'green', save, 'rec-save'))
       b.push(btn('録り直す', 'mic', 'plain', start, 'rec-again', `${KIND_LABEL[kind]}をもう一度録音する`))
       b.push(btn('削除', 'trash', 'plain', remove, 'rec-delete', `${KIND_LABEL[kind]}の録音を削除`))
     }
@@ -102,6 +121,9 @@ function recordRow(wordId: string, kind: RecordingKind): HTMLElement {
             send({ type: 'stopped', durationMs: r?.durationMs ?? 0, bytes: r?.blob.size ?? 0 })
             return
           }
+          if (rec?.driveFileId) previousRemoteId = rec.driveFileId
+          if (remote) previousRemoteId = remote.driveFileId
+          remote = undefined
           const draft = { wordId, kind, languageCode: 'zh-CN' as const, blob: r.blob, mimeType: r.mimeType, durationMs: r.durationMs, bytes: r.blob.size, createdAt: new Date().toISOString(), saved: false }
           // Kept on the device right away, so a reload or a failed save loses nothing.
           try {
@@ -129,7 +151,21 @@ function recordRow(wordId: string, kind: RecordingKind): HTMLElement {
     session?.stop()
   }
 
-  function listen() {
+  async function listen() {
+    if (!rec && remote) {
+      // Saved from another device: download once, keep a copy here.
+      const r = remote
+      status.textContent = 'ダウンロードしています…'
+      try {
+        const blob = await downloadFromDrive(r)
+        rec = await putRecording({ wordId, kind, languageCode: 'zh-CN', blob, mimeType: r.mimeType, durationMs: r.durationMs, bytes: blob.size, createdAt: r.createdAt, saved: true, driveFileId: r.driveFileId, owner: cloudAccount() ?? undefined })
+        remote = undefined
+        draw()
+      } catch (e) {
+        status.textContent = needsSignIn(e) ? 'Google のログインの期限が切れました。設定から「もう一度ログイン」してください。' : 'ダウンロードできませんでした。オフラインかもしれません。'
+        return
+      }
+    }
     if (!rec) return
     const wasMine = playing?.dataset.key === rec.key
     stopPlayback()
@@ -147,35 +183,62 @@ function recordRow(wordId: string, kind: RecordingKind): HTMLElement {
       }
     })
     playing = a
-    void a.play().catch(() => a.dispatchEvent(new Event('ended')))
+    void a.play().catch(() => {
+      a.dispatchEvent(new Event('ended'))
+      status.textContent = '準備できました。もう一度「聞く」を押してね。'
+    })
   }
 
   async function save() {
+    if (!rec) return
     send({ type: 'save' })
+    failure = null
     try {
-      // Phase 1: saved on this iPhone. Phase 2 uploads to the learner's Google Drive here.
-      await markSaved(wordId, kind)
-      if (rec) rec.saved = true
+      const cloud = cloudAccount() ? await saveToDrive(rec.blob, { wordId, kind, languageCode: rec.languageCode, mimeType: rec.mimeType, durationMs: rec.durationMs, createdAt: rec.createdAt }, rec.driveFileId ?? previousRemoteId) : {}
+      await markSaved(wordId, kind, cloud)
+      rec = { ...rec, saved: true, ...cloud }
+      previousRemoteId = undefined
       send({ type: 'save_ok' })
-    } catch {
+    } catch (e) {
+      // The recording stays on this iPhone as a draft either way.
+      failure = needsSignIn(e) ? 'sign-in' : 'other'
       send({ type: 'save_failed' })
     }
   }
 
   async function remove() {
-    if (!confirm(`${KIND_LABEL[kind]}の録音を削除しますか？ もとに戻せません。`)) return
+    const inDrive = rec?.driveFileId ?? remote?.driveFileId ?? previousRemoteId
+    if (!confirm(`${KIND_LABEL[kind]}の録音を削除しますか？${inDrive ? 'Google ドライブからも消えます。' : ''} もとに戻せません。`)) return
     stopPlayback()
+    if (inDrive) {
+      try {
+        await deleteFromDrive(inDrive, wordId, kind)
+      } catch (e) {
+        status.textContent = needsSignIn(e) ? 'Google のログインの期限が切れました。もう一度ログインしてから削除してください。' : '削除できませんでした。オフラインかもしれません。'
+        return
+      }
+    }
     await deleteRecording(wordId, kind)
     rec = undefined
+    remote = undefined
+    previousRemoteId = undefined
     send({ type: 'delete' })
   }
 
   draw()
   if (state !== 'unsupported')
-    void getRecording(wordId, kind).then((r) => {
-      rec = r
-      send({ type: 'load', hasRecording: !!r, saved: !!r?.saved })
-    })
+    void (async () => {
+      const account = cloudAccount()
+      const local = await getRecording(wordId, kind)
+      // A copy saved under another Google account stays hidden.
+      rec = local && visibleTo(local.owner, account) ? local : undefined
+      const inDrive = account ? (await remoteIndex()).get(`${wordId}|${kind}`) : undefined
+      if (rec?.driveFileId && inDrive && inDrive.driveFileId !== rec.driveFileId) rec = undefined // replaced on another device
+      if (!rec && inDrive) remote = inDrive
+      // A draft over a Drive recording replaces it when saved.
+      if (rec && !rec.driveFileId && inDrive) previousRemoteId = inDrive.driveFileId
+      send({ type: 'load', hasRecording: !!rec || !!remote, saved: rec ? rec.saved : !!remote })
+    })()
   return row
 }
 
@@ -187,7 +250,9 @@ export function recordPanel(wordId: string, hasExample: boolean): HTMLElement {
     { class: 'rec-body', id: bodyId, hidden: true },
     recordRow(wordId, 'word'),
     hasExample ? recordRow(wordId, 'sentence') : '',
-    h('p', { class: 'rec-note' }, 'お手本を聞いてから、自分の声で言ってみよう。録音は練習用で、ボックスや成績には影響しません。録音はこのiPhoneの中に保存されます（記録のバックアップファイルには入りません）。'),
+    h('p', { class: 'rec-note' }, cloudAccount()
+      ? 'お手本を聞いてから、自分の声で言ってみよう。録音は練習用で、ボックスや成績には影響しません。「保存する」で あなたの Google ドライブ（このアプリ専用の見えないフォルダ）に保存され、ほかの端末でも聞けます。記録のバックアップファイルには入りません。'
+      : 'お手本を聞いてから、自分の声で言ってみよう。録音は練習用で、ボックスや成績には影響しません。録音はこのiPhoneの中に保存されます（記録のバックアップファイルには入りません）。設定で Google にログインすると、ドライブに保存して ほかの端末でも聞けます。'),
   )
   const toggle = h(
     'button',
