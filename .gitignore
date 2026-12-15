@@ -12,7 +12,7 @@ playwright-report/
 .env.local
 .env*.local
 # Raw voice recordings (may be a private person's voice); only the converted clips are published
-recordings/
+/recordings/
 
 # Push server: VAPID private key (only ever set as a Worker secret)
 worker/.vapid.json
