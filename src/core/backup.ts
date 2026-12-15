@@ -2,6 +2,7 @@ import { isValidDay } from './calendarDay'
 import { clampBox, type CardState } from './leitner'
 import type { Script } from './content'
 import type { SkillType } from './practice'
+import { parseUserWords, type UserWordRecord } from './userWords'
 
 /** Progress card: Leitner state plus which word and direction it belongs to. */
 export interface LearningCard extends CardState {
@@ -60,10 +61,12 @@ export interface Backup {
   cards: LearningCard[]
   logs: ReviewLog[]
   settings: Settings
+  /** The learner's own cards and hidden textbook cards (older files have none). */
+  words?: UserWordRecord[]
 }
 
-export function makeBackup(cards: LearningCard[], logs: ReviewLog[], settings: Settings, now = new Date()): Backup {
-  return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: now.toISOString(), cards, logs, settings }
+export function makeBackup(cards: LearningCard[], logs: ReviewLog[], settings: Settings, now = new Date(), words: UserWordRecord[] = []): Backup {
+  return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: now.toISOString(), cards, logs, settings, words }
 }
 
 /** Validates an imported file. Throws an Error with a Japanese message on bad input. */
@@ -115,5 +118,6 @@ export function parseBackup(text: string): Backup {
     cards,
     logs: b.logs as ReviewLog[],
     settings,
+    words: parseUserWords(b.words),
   }
 }

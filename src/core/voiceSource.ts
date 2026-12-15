@@ -14,9 +14,10 @@ export type VoiceSlot = { wordId: string; kind: 'word' | 'sentence' }
 /** Which recording slot a clip id stands for: word clips and example clips only. */
 export function slotForClip(clipId: string): VoiceSlot | null {
   if (/-ja$|-slow$|-P\d|-pex/.test(clipId)) return null
-  const ex = /^(.+-W\d+)-ex$/.exec(clipId)
+  // Textbook words (L05-W01) and the learner's own cards (custom-<uuid>).
+  const ex = /^(.+-W\d+|custom-[0-9a-f-]+)-ex$/.exec(clipId)
   if (ex) return { wordId: ex[1], kind: 'sentence' }
-  if (/^[A-Za-z0-9]+-W\d+$/.test(clipId)) return { wordId: clipId, kind: 'word' }
+  if (/^[A-Za-z0-9]+-W\d+$/.test(clipId) || /^custom-[0-9a-f-]+$/.test(clipId)) return { wordId: clipId, kind: 'word' }
   return null
 }
 

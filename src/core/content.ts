@@ -42,8 +42,15 @@ export function rubyPairs(item: Pick<Example, 'simplified' | 'traditional' | 'py
 
 export const LESSON_5: Lesson = lesson05 as Lesson
 
+// Words outside the studied list that still have a page: hidden textbook
+// words, and the learner's own cards (set from core/userWords).
+let extra: readonly Word[] = []
+export function registerWords(words: readonly Word[]) {
+  extra = words
+}
+
 export function wordById(lesson: Lesson, id: string): Word {
-  const w = lesson.words.find((x) => x.id === id)
+  const w = lesson.words.find((x) => x.id === id) ?? extra.find((x) => x.id === id)
   if (!w) throw new Error(`Unknown word ${id}`)
   return w
 }

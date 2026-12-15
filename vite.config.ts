@@ -33,6 +33,15 @@ export default defineConfig({
         // Cache everything the app needs so it works fully offline.
         // mp3: pre-made pronunciation clips in public/audio/zh/.
         globPatterns: ['**/*.{js,css,html,json,png,svg,woff2,mp3,webp}'],
+        // The 「単語を追加」 libraries (1.4 MB) are cached on first use instead.
+        globIgnores: ['**/autoFillLibs-*.js'],
+        runtimeCaching: [
+          {
+            urlPattern: /\/assets\/autoFillLibs-[\w-]+\.js$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'kb-autofill', expiration: { maxEntries: 2 } },
+          },
+        ],
         navigateFallback: 'index.html',
         // Calendar reminders are real files for iPhone Calendar, not app pages.
         navigateFallbackDenylist: [/\/calendar\//],

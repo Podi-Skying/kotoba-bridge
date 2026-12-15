@@ -122,6 +122,8 @@ test('word list: search and filters; card info and お休み leave a card out of
   await page.locator('.word-row').first().click()
   await page.getByTestId('record-toggle').click()
   await page.getByTestId('rest-zhToJa').click()
+  // Saved (the line changes after the write), then home.
+  await expect(page.getByTestId('next-zhToJa')).toHaveText('次の復習：今日')
   await page.evaluate(() => (location.hash = '#/'))
   await expect(page.getByTestId('due-count')).toHaveText('4')
 })

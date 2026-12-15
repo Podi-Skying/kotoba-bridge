@@ -2,6 +2,7 @@ import { DEFAULT_SETTINGS, type LearningCard, type ReviewLog, type Settings } fr
 import { applySync, exportBackup, onLocalChange, onRestore } from '../store'
 import { downloadSnapshot, fetchAccount, getToken, signOutGoogle, syncAvailable, takeRedirectResult, uploadSnapshot, type GoogleAccount } from './google'
 import { mergeCards, mergeLogs, mergeSettings } from './merge'
+import { mergeUserWords, parseUserWords, type UserWordRecord } from '../core/userWords'
 
 /**
  * Keeps progress the same on every device the learner signs in on with
@@ -26,6 +27,8 @@ interface Snapshot {
   cards: LearningCard[]
   logs: ReviewLog[]
   settings: Settings
+  /** Own cards and hidden cards (missing in copies from older versions). */
+  words?: UserWordRecord[]
 }
 
 export type SyncPhase = 'off' | 'idle' | 'syncing' | 'error' | 'needs-sign-in'
@@ -114,12 +117,13 @@ export function syncNow(interactive = false): Promise<void> {
         const cards = mergeCards(mine.cards, snap.cards ?? [])
         const logs = mergeLogs(mine.logs, snap.logs ?? [])
         const settings = mergeSettings(mine.settings, snap.settings ? { ...DEFAULT_SETTINGS, ...snap.settings } : undefined)
-        const before = JSON.stringify([mine.cards, mine.logs.length, mine.settings])
-        await applySync(cards, logs, settings)
-        out = { app: 'kotoba-bridge', version: SNAPSHOT_VERSION, savedAt: new Date().toISOString(), cards, logs, settings }
-        if (JSON.stringify([cards, logs.length, settings]) !== before) mergedListeners.forEach((fn) => fn())
+        const words = mergeUserWords(mine.words ?? [], parseUserWords(snap.words))
+        const before = JSON.stringify([mine.cards, mine.logs.length, mine.settings, mine.words ?? []])
+        await applySync(cards, logs, settings, words)
+        out = { app: 'kotoba-bridge', version: SNAPSHOT_VERSION, savedAt: new Date().toISOString(), cards, logs, settings, words }
+        if (JSON.stringify([cards, logs.length, settings, words]) !== before) mergedListeners.forEach((fn) => fn())
       } else {
-        out = { app: 'kotoba-bridge', version: SNAPSHOT_VERSION, savedAt: new Date().toISOString(), cards: mine.cards, logs: mine.logs, settings: mine.settings }
+        out = { app: 'kotoba-bridge', version: SNAPSHOT_VERSION, savedAt: new Date().toISOString(), cards: mine.cards, logs: mine.logs, settings: mine.settings, words: mine.words ?? [] }
       }
       await uploadSnapshot(t, out, remote?.id ?? null)
       write(REPLACE, undefined)

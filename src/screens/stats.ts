@@ -1,7 +1,7 @@
 import type { App } from '../app'
 import { parseDay } from '../core/calendarDay'
 import { forecast, heatmap, retention, streak, studyDays, todayCounts } from '../core/stats'
-import { allCards, allLogs } from '../store'
+import { studyCards, allLogs } from '../store'
 import { h } from '../ui/dom'
 import { paperCard, topBar } from '../ui/components'
 
@@ -14,7 +14,7 @@ const weekday = (day: string) => {
 /** 学習の記録: Anki-style statistics, all from answers actually given. */
 export async function statsScreen(app: App): Promise<HTMLElement> {
   const now = new Date()
-  const [cards, logs] = await Promise.all([allCards(), allLogs()])
+  const [cards, logs] = await Promise.all([studyCards(), allLogs()])
   const today = todayCounts(cards, logs, now)
   const run = streak(studyDays(logs), now)
   const week = forecast(cards, now, 7)

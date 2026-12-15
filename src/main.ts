@@ -3,6 +3,7 @@ import { startUpdateWatch } from './pwa/update'
 import './style.css'
 import type { App } from './app'
 import { LESSON_5 } from './core/content'
+import { refreshLesson } from './userLesson'
 import { getSettings, requestPersistence, seedDemo } from './store'
 import { loadAudioManifest, setPreferredVoice } from './ui/speech'
 import { homeScreen } from './screens/home'
@@ -34,6 +35,7 @@ async function start() {
       else location.hash = `#/${route}`
     },
   }
+  await refreshLesson(app)
   setPreferredVoice(app.settings.voiceURI)
   setSoundsEnabled(app.settings.sounds)
   // iOS Safari shows :active press states only when a touch listener exists.
@@ -96,6 +98,7 @@ async function start() {
   // Progress from another device arrived: show it, unless a lesson is in progress.
   onSyncMerged(async () => {
     Object.assign(app.settings, await getSettings())
+    await refreshLesson(app)
     setPreferredVoice(app.settings.voiceURI)
     setSoundsEnabled(app.settings.sounds)
     const [route, arg] = location.hash.replace(/^#\/?/, '').split('/')

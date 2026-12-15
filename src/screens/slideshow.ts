@@ -13,7 +13,7 @@ import {
   type SlideshowPrefs,
   type Step,
 } from '../core/slideshow'
-import { allCards, allLogs } from '../store'
+import { studyCards, allLogs } from '../store'
 import { h, icons, svg } from '../ui/dom'
 import { chineseFace, japaneseFace, listRow, listSection, paperCard, rubyText, segmented, toggle, topBar } from '../ui/components'
 import { enterFrom, horizontalPager, reducedMotion, spring } from '../ui/motion'
@@ -53,7 +53,7 @@ export async function slideshowScreen(app: App): Promise<HTMLElement> {
   cleanup?.()
   const { lesson, settings } = app
   const prefs = loadPrefs()
-  const [cards, logs] = await Promise.all([allCards(), allLogs()])
+  const [cards, logs] = await Promise.all([studyCards(), allLogs()])
 
   const root = h('main', { class: 'screen slideshow' })
   const settingsBtn = h(

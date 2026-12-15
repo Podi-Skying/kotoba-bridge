@@ -12,6 +12,7 @@ import {
   type Settings,
 } from './core/backup'
 import { logKey } from './sync/merge'
+import type { UserWordRecord } from './core/userWords'
 
 // Progress lives in IndexedDB on this device (and, after Google sign-in,
 // also in the learner's own Google Drive: see sync/). Lesson content is
@@ -21,6 +22,7 @@ interface KotobaDB extends DBSchema {
   cards: { key: string; value: LearningCard }
   logs: { key: number; value: ReviewLog }
   settings: { key: string; value: Settings }
+  words: { key: string; value: UserWordRecord }
 }
 
 let dbPromise: Promise<IDBPDatabase<KotobaDB>> | null = null
@@ -37,11 +39,15 @@ const newId = () =>
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 
 function db() {
-  dbPromise ??= openDB<KotobaDB>('kotoba-bridge', 1, {
-    upgrade(d) {
-      d.createObjectStore('cards', { keyPath: 'id' })
-      d.createObjectStore('logs', { autoIncrement: true })
-      d.createObjectStore('settings')
+  dbPromise ??= openDB<KotobaDB>('kotoba-bridge', 2, {
+    upgrade(d, oldVersion) {
+      if (oldVersion < 1) {
+        d.createObjectStore('cards', { keyPath: 'id' })
+        d.createObjectStore('logs', { autoIncrement: true })
+        d.createObjectStore('settings')
+      }
+      // Version 2: the learner's own cards and hidden textbook cards.
+      if (oldVersion < 2) d.createObjectStore('words', { keyPath: 'id' })
     },
   })
   return dbPromise
@@ -80,8 +86,22 @@ async function log(entry: Omit<ReviewLog, 'answeredAt'>, now: Date) {
   changed()
 }
 
+// The words being studied (textbook words not hidden, plus the learner's
+// own). Cards of hidden or deleted words stay stored but are left out of
+// reviews and counts. null = every card (before the list is loaded).
+let studied: Set<string> | null = null
+export function setStudiedWords(ids: Iterable<string>) {
+  studied = new Set(ids)
+}
+
+/** Cards of the words being studied. */
+export async function studyCards(): Promise<LearningCard[]> {
+  const cards = await allCards()
+  return studied ? cards.filter((c) => studied!.has(c.wordId)) : cards
+}
+
 export async function dueToday(now = new Date()): Promise<LearningCard[]> {
-  return dueCards(await allCards(), now)
+  return dueCards(await studyCards(), now)
 }
 
 export interface HomeStats {
@@ -93,10 +113,13 @@ export interface HomeStats {
 }
 
 export async function homeStats(lesson: Lesson, settings: Settings, now = new Date()): Promise<HomeStats> {
-  const cards = await allCards()
+  const all = await allCards()
+  const ids = new Set(lesson.words.map((w) => w.id))
+  const cards = all.filter((c) => ids.has(c.wordId))
   const today = dayOf(now)
   const introduced = new Set(cards.map((c) => c.wordId))
-  const introducedToday = new Set(cards.filter((c) => c.createdDay === today).map((c) => c.wordId)).size
+  // Every word started today counts toward the daily limit, hidden or not.
+  const introducedToday = new Set(all.filter((c) => c.createdDay === today).map((c) => c.wordId)).size
   return {
     due: dueCards(cards, now).length,
     newIds: newWords(lesson.words.map((w) => w.id), introduced, introducedToday, settings.dailyNewLimit),
@@ -162,17 +185,44 @@ export async function setSuspended(id: string, suspended: boolean, now = new Dat
 
 export async function exportBackup(): Promise<Backup> {
   const d = await db()
-  return makeBackup(await d.getAll('cards'), await d.getAll('logs'), await getSettings())
+  return makeBackup(await d.getAll('cards'), await d.getAll('logs'), await getSettings(), new Date(), await d.getAll('words'))
+}
+
+// ------------------------------------------------------------ own cards (自分のカード) and hidden cards
+
+export async function allUserWords(): Promise<UserWordRecord[]> {
+  return (await db()).getAll('words')
+}
+
+export async function putUserWord(r: UserWordRecord) {
+  await (await db()).put('words', r)
+  changed()
+}
+
+/** Removes a word's learning cards and answers on this device (after a delete). */
+export async function purgeWordProgress(wordId: string) {
+  const d = await db()
+  const tx = d.transaction(['cards', 'logs'], 'readwrite')
+  for (const skill of SKILLS) await tx.objectStore('cards').delete(cardId(wordId, skill))
+  let cursor = await tx.objectStore('logs').openCursor()
+  while (cursor) {
+    if (cursor.value.wordId === wordId) await cursor.delete()
+    cursor = await cursor.continue()
+  }
+  await tx.done
+  changed()
 }
 
 /** Replaces all progress with the backup's contents. */
 export async function importBackup(b: Backup) {
   const d = await db()
-  const tx = d.transaction(['cards', 'logs', 'settings'], 'readwrite')
+  const tx = d.transaction(['cards', 'logs', 'settings', 'words'], 'readwrite')
   await tx.objectStore('cards').clear()
   await tx.objectStore('logs').clear()
+  await tx.objectStore('words').clear()
   for (const c of b.cards) await tx.objectStore('cards').put(c)
   for (const l of b.logs) await tx.objectStore('logs').add(l)
+  for (const w of b.words ?? []) await tx.objectStore('words').put(w)
   await tx.objectStore('settings').put(b.settings, 'main')
   await tx.done
   replaceListeners.forEach((fn) => fn())
@@ -186,9 +236,14 @@ export function onRestore(fn: () => void) {
 }
 
 /** Writes the merged copy from a sync: changed cards, answers not seen here yet, and the settings. */
-export async function applySync(cards: LearningCard[], logs: ReviewLog[], settings: Settings) {
+export async function applySync(cards: LearningCard[], logs: ReviewLog[], settings: Settings, words: UserWordRecord[] = []) {
   const d = await db()
-  const tx = d.transaction(['cards', 'logs', 'settings'], 'readwrite')
+  const tx = d.transaction(['cards', 'logs', 'settings', 'words'], 'readwrite')
+  const wordStore = tx.objectStore('words')
+  for (const w of words) {
+    const mine = await wordStore.get(w.id)
+    if (!mine || JSON.stringify(mine) !== JSON.stringify(w)) await wordStore.put(w)
+  }
   const cardStore = tx.objectStore('cards')
   for (const c of cards) {
     const mine = await cardStore.get(c.id)
