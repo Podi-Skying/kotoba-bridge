@@ -97,22 +97,23 @@ export function slowButton(text: string, id?: string, label = 'ゆっくり聞�
   )
 }
 
-export function speakControls(text: string, id: string, label: string) {
-  return h('div', { class: 'speak-row' }, slowButton(text, id), speakButton(text, id, label))
+export function speakControls(text: string, id: string, label: string, extra?: Node) {
+  return h('div', { class: 'speak-row' }, slowButton(text, id), speakButton(text, id, label), extra ?? null)
 }
 
 /** The pair: 中文 on the left, 日本語 on the right, arrows between. */
-export function pairCard(word: Word, script: Script, withSpeaker = true) {
+/** extra: shown next to the speaker buttons (the 録音 button on study screens). */
+export function pairCard(word: Word, script: Script, withSpeaker = true, extra?: Node) {
   return h(
     'div',
     { class: 'pair', 'data-testid': 'pair-card' },
-    paperCard('left', { class: 'big' }, chineseFace(word, script), withSpeaker ? speakControls(word.simplified, wordClipId(word.id), '発音を聞く') : null),
+    paperCard('left', { class: 'big' }, chineseFace(word, script), withSpeaker ? speakControls(word.simplified, wordClipId(word.id), '発音を聞く', extra) : null),
     arrowStrip(),
     paperCard('right', { class: 'big' }, japaneseFace(word.ja)),
   )
 }
 
-export function exampleSlip(ex: Example, script: Script, wordId: string) {
+export function exampleSlip(ex: Example, script: Script, wordId: string, extra?: Node) {
   return paperCard(
     'none',
     { class: 'slip' },
@@ -120,7 +121,7 @@ export function exampleSlip(ex: Example, script: Script, wordId: string) {
       'div',
       { class: 'slip-head' },
       h('span', { class: 'slip-label' }, '例文'),
-      speakControls(ex.simplified, exampleClipId(wordId), '例文を聞く'),
+      speakControls(ex.simplified, exampleClipId(wordId), '例文を聞く', extra),
     ),
     h('div', { class: 'slip-zh' }, rubyText(ex, script, 'start')),
     h('div', { class: 'slip-ja', lang: 'ja' }, ex.ja),

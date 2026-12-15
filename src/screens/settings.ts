@@ -1,3 +1,4 @@
+import { setVoiceDefault, voiceDefault } from '../recordings/voice'
 import { showReleaseNote } from '../ui/releaseNote'
 import type { App } from '../app'
 import { parseBackup } from '../core/backup'
@@ -122,11 +123,27 @@ export async function settingsScreen(app: App): Promise<HTMLElement> {
           await save()
         }, 'sounds')),
         listRow('声', h('span', { class: 'list-accessory-inner' }, voiceValue, chevron()), { onclick: () => app.go('settings/voice'), 'data-testid': 'voice-row' }),
+        h(
+          'div',
+          { class: 'list-row control stacked' },
+          h('span', { class: 'list-label' }, '発音の再生'),
+          segmented(
+            '発音の再生',
+            [
+              { value: 'ai', label: 'いつも AI', testId: 'voice-default-ai' },
+              { value: 'own', label: '録音があれば自分の声', testId: 'voice-default-own' },
+            ],
+            voiceDefault(),
+            (v) => setVoiceDefault(v),
+          ),
+        ),
       ],
       h(
         'span',
         { 'data-testid': 'voice-tip' },
         clipCount() > 0 ? `単語と例文は 録音済みの音声（${clipCount()}件）で再生します。` : '',
+        '「録音があれば自分の声」にすると、発音れんしゅうで保存した自分の録音で再生します（単語ごとに変えることもできます。ゆっくり再生は AI の声です）。',
+        h('br'),
         'もっと自然な声にするには：iPhoneの「設定」→「アクセシビリティ」→「読み上げコンテンツ」→「声」→「中国語」で「拡張」か「プレミアム」の声をダウンロードしてください。',
       ),
     ),

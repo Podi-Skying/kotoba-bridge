@@ -19,6 +19,7 @@ import { chineseFace, japaneseFace, listRow, listSection, paperCard, rubyText, s
 import { enterFrom, horizontalPager, reducedMotion, spring } from '../ui/motion'
 import { clipUrl, playSpeech, stopSpeech } from '../ui/speech'
 import { canBuildTrack, TrackPlayer } from '../ui/trackPlayer'
+import { openRecorder } from '../ui/recordPanel'
 import { wordClipId } from '../core/audio'
 import { soraImage } from '../ui/sora'
 
@@ -78,6 +79,45 @@ export async function slideshowScreen(app: App): Promise<HTMLElement> {
   const optionsBtn = ctrl('sliders', '再生の設定', 'ss-options', () => openSheet(), 'small')
   const controls = h('div', { class: 'ss-controls' }, shuffleBtn, prevBtn, playBtn, nextBtn, optionsBtn)
   const ended = h('p', { class: 'ss-ended', 'data-testid': 'ss-ended', hidden: true })
+  const loopBtn = h(
+    'button',
+    {
+      class: 'btn secondary ss-pill ss-loop',
+      'data-testid': 'ss-loop',
+      'aria-pressed': String(prefs.loop),
+      'aria-label': `くりかえし ${prefs.loop ? 'オン' : 'オフ'}`,
+      onclick: () => {
+        prefs.loop = !prefs.loop
+        savePrefs(prefs)
+        drawLoop()
+      },
+    },
+    svg(icons.repeat),
+    h('span', {}, 'くりかえし'),
+  )
+  function drawLoop() {
+    loopBtn.setAttribute('aria-pressed', String(prefs.loop))
+    loopBtn.setAttribute('aria-label', `くりかえし ${prefs.loop ? 'オン' : 'オフ'}`)
+    loopBtn.classList.toggle('on', prefs.loop)
+  }
+  drawLoop()
+  const recordBtn = h(
+    'button',
+    {
+      class: 'btn secondary ss-pill ss-record',
+      'data-testid': 'ss-record',
+      'aria-label': 'この単語を録音する（再生は止まります）',
+      onclick: () => {
+        const w = words[runner?.state.wordIndex ?? 0]
+        if (!w) return
+        runner?.pause()
+        // After recording, rebuild so a newly chosen own voice is used.
+        openRecorder(w.id, !!w.example, hanzi(w, settings.script), () => build(w.id))
+      },
+    },
+    svg(icons.mic),
+    h('span', {}, 'この単語を録音'),
+  )
   const preparing = h('p', { class: 'ss-preparing', 'data-testid': 'ss-preparing', role: 'status', hidden: true }, 'じゅんびちゅう…')
   const note = h('p', { class: 'ss-note', 'data-testid': 'ss-note' }, '聞き流しは復習にはカウントされません')
   const body = h('div', { class: 'body' })
@@ -223,6 +263,11 @@ export async function slideshowScreen(app: App): Promise<HTMLElement> {
     const fileMode = canBuildTrack() && words.every((w) => clipUrl(wordClipId(w.id)))
     if (fileMode) {
       const t = new TrackPlayer(words, prefs, { show, onState, onPosition })
+      // くりかえし with シャッフル: a new order each round.
+      t.nextRound = () => {
+        if (prefs.shuffle) words = playlist(words.map((w) => w.id), true).map((id) => wordById(lesson, id))
+        return words
+      }
       track = t
       runner = t
       root.append(t.audio)
@@ -240,7 +285,7 @@ export async function slideshowScreen(app: App): Promise<HTMLElement> {
     }
     // Keep the learner's place after changing a setting.
     if (start > 0) runner!.seek(start)
-    body.replaceChildren(stage, controls, preparing, ended, note)
+    body.replaceChildren(stage, controls, h('div', { class: 'ss-pills' }, loopBtn, recordBtn), preparing, ended, note)
     note.textContent = fileMode ? '聞き流しは復習にはカウントされません。ほかのアプリに切りかえても、画面をロックしても再生が続きます。' : '聞き流しは復習にはカウントされません'
     runner!.showCurrent()
     onState(runner!.state)

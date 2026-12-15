@@ -67,6 +67,11 @@ export async function deleteRecording(wordId: string, kind: RecordingKind): Prom
   await (await db()).delete('recordings', recordingKey(wordId, kind))
 }
 
+/** Every recording on this device (for the own-voice index). */
+export async function allRecordings(): Promise<UserRecording[]> {
+  return (await (await db()).getAll('recordings')).map(fromStored)
+}
+
 /** Total size of all recordings, for the settings note. */
 export async function recordingsSize(): Promise<{ count: number; bytes: number }> {
   const all = await (await db()).getAll('recordings')

@@ -47,6 +47,8 @@ export interface SlideshowPrefs {
   shuffle: boolean
   /** Stop after this many minutes; 0 = off. */
   sleep: SleepMinutes
+  /** くりかえし: after the last word, start again from the first. */
+  loop: boolean
 }
 
 export const DEFAULT_PREFS: SlideshowPrefs = {
@@ -58,6 +60,7 @@ export const DEFAULT_PREFS: SlideshowPrefs = {
   pinyin: true,
   shuffle: false,
   sleep: 0,
+  loop: false,
 }
 
 const oneOf = <T>(v: unknown, allowed: readonly T[], fallback: T): T => (allowed.includes(v as T) ? (v as T) : fallback)
@@ -75,6 +78,7 @@ export function parsePrefs(raw: unknown): SlideshowPrefs {
     pinyin: typeof r.pinyin === 'boolean' ? r.pinyin : d.pinyin,
     shuffle: typeof r.shuffle === 'boolean' ? r.shuffle : d.shuffle,
     sleep: oneOf(r.sleep, [0, 5, 10, 15] as const, d.sleep),
+    loop: typeof r.loop === 'boolean' ? r.loop : d.loop,
   }
 }
 
@@ -210,8 +214,8 @@ export class SlideshowRunner {
   }
 
   next() {
-    if (this.wordIndex + 1 >= this.words.length) return
-    this.jump(this.wordIndex + 1, 1)
+    if (this.wordIndex + 1 < this.words.length) this.jump(this.wordIndex + 1, 1)
+    else if (this.prefs.loop && this.words.length) this.jump(0, 1)
   }
 
   /** Back to the start of this word, or to the previous word when already there. */
@@ -263,6 +267,11 @@ export class SlideshowRunner {
         dir = 0
       } else if (this.wordIndex + 1 < this.words.length) {
         this.wordIndex++
+        this.stepIndex = 0
+        dir = 1
+      } else if (this.prefs.loop) {
+        // くりかえし: from the first word again, without stopping.
+        this.wordIndex = 0
         this.stepIndex = 0
         dir = 1
       } else {

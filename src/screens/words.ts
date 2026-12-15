@@ -7,7 +7,7 @@ import { cardId, SKILLS, type SkillType } from '../core/practice'
 import { cardHistory } from '../core/stats'
 import { allCards, allLogs, setSuspended } from '../store'
 import { h, icons, svg } from '../ui/dom'
-import { exampleSlip, listRow, listSection, pairCard, paperCard, rubyText, toggle, topBar } from '../ui/components'
+import { exampleSlip, pairCard, paperCard, rubyText, toggle, topBar } from '../ui/components'
 import { speak } from '../ui/speech'
 import { recordPanel } from '../ui/recordPanel'
 
@@ -132,37 +132,82 @@ export async function wordDetailScreen(app: App, id: string): Promise<HTMLElemen
   const today = dayOf(now)
   const [cards, logs] = await Promise.all([allCards(), allLogs()])
 
-  // Card info, like Anki's: box, next review, answers so far; and お休み (suspend).
-  const rows = SKILLS.map((skill) => {
+  // カードの記録: short and folded away, so the page is about the word itself.
+  // Display only: the learning data and the review schedule are unchanged.
+  const nextLabel = (dueDay: string) => (compareDays(dueDay, today) <= 0 ? '今日' : dayLabel(dueDay, today))
+  const blocks = SKILLS.map((skill) => {
     const card = cards.find((c) => c.id === cardId(word.id, skill))
-    if (!card) return listRow(h('span', {}, SKILL_LABEL[skill], h('small', {}, 'まだ学習していません')))
+    const title = h('h3', { class: 'rec-dir' }, SKILL_LABEL[skill])
+    if (!card) return h('div', { class: 'record-block', 'data-testid': `info-${skill}` }, title, h('p', { class: 'record-line' }, 'まだ学習していません'))
     const hist = cardHistory(logs, card.id)
-    const info = h(
-      'small',
-      { 'data-testid': `info-${skill}` },
-      card.suspended
-        ? `ボックス${card.box} ・ お休み中（復習に出ません）`
-        : `ボックス${card.box} ・ つぎの復習 ${compareDays(card.dueDay, today) <= 0 ? '今日' : dayLabel(card.dueDay, today)}`,
-      h('br'),
-      hist.answers ? `答えた回数 ${hist.answers}（正解 ${hist.correct}）・ 最後 ${dayLabel(hist.lastAnsweredAt && dayOf(new Date(hist.lastAnsweredAt)), today)}` : '',
+    const last = logs.filter((l) => l.cardId === card.id && !l.isPractice).sort((a, b) => a.answeredAt.localeCompare(b.answeredAt)).at(-1)
+    const status = last ? (last.correct ? '前回：正解' : '前回：まちがい') : 'まだ答えていません'
+    const next = h('p', { class: 'record-line', 'data-testid': `next-${skill}` })
+    const showNext = () => (next.textContent = card.suspended ? 'お休み中（復習に出ません）' : `次の復習：${nextLabel(card.dueDay)}`)
+    showNext()
+    const rate = hist.answers ? `正答率 ${Math.round((hist.correct / hist.answers) * 100)}%（${hist.correct} / ${hist.answers}回正解）` : '正答率 —'
+    const details = h(
+      'details',
+      { class: 'record-more' },
+      h('summary', {}, 'くわしく'),
+      h('p', { class: 'record-line small' }, h('span', { class: 'box-chip' }, `ボックス ${card.box}`), `　最後に学習：${hist.lastAnsweredAt ? dayLabel(dayOf(new Date(hist.lastAnsweredAt)), today) : '—'}`),
     )
-    return listRow(
-      h('span', {}, SKILL_LABEL[skill], info),
-      h('span', { class: 'list-accessory-inner' }, h('span', { class: 'list-value' }, 'お休み'), toggle(`${SKILL_LABEL[skill]} をお休み`, !!card.suspended, async (on) => {
-        await setSuspended(card.id, on)
-        card.suspended = on || undefined
-        info.firstChild!.textContent = on ? `ボックス${card.box} ・ お休み中（復習に出ません）` : `ボックス${card.box} ・ つぎの復習 ${compareDays(card.dueDay, today) <= 0 ? '今日' : dayLabel(card.dueDay, today)}`
-      }, `rest-${skill}`)),
-      { class: 'card-info' },
+    return h(
+      'div',
+      { class: 'record-block', 'data-testid': `info-${skill}` },
+      title,
+      h('p', { class: `record-line status ${last?.correct ? 'ok' : ''}` }, status),
+      next,
+      h('p', { class: 'record-line' }, rate),
+      h(
+        'div',
+        { class: 'record-rest' },
+        h('span', {}, '復習をお休み'),
+        toggle(`${SKILL_LABEL[skill]} をお休み`, !!card.suspended, async (on) => {
+          await setSuspended(card.id, on)
+          card.suspended = on || undefined
+          showNext()
+          summary.textContent = summaryText()
+        }, `rest-${skill}`),
+      ),
+      details,
     )
   })
+  const summaryText = () => {
+    const mine = SKILLS.map((k) => cards.find((c) => c.id === cardId(word.id, k))).filter((c) => !!c)
+    if (!mine.length) return 'まだ学習していません'
+    const active = mine.filter((c) => !c.suspended)
+    if (!active.length) return 'お休み中'
+    const soonest = active.map((c) => c.dueDay).sort()[0]
+    return `次の復習：${nextLabel(soonest)}`
+  }
+  const summary = h('span', { class: 'record-summary', 'data-testid': 'record-summary' }, summaryText())
+  const recordsBody = h('div', { class: 'record-body', id: 'record-body', hidden: true }, blocks, h('p', { class: 'rec-note' }, 'もう覚えた・今は休みたいときは「復習をお休み」に。もどすまで復習に出ません。'))
+  const recordsToggle = h(
+    'button',
+    { class: 'rec-toggle', 'aria-expanded': 'false', 'aria-controls': 'record-body', 'data-testid': 'record-toggle' },
+    svg(icons.chart),
+    h('span', { class: 'record-head' }, h('span', {}, '記録'), summary),
+    h('span', { class: 'rec-chevron', 'aria-hidden': 'true' }, svg(icons.chevron)),
+  )
+  recordsToggle.addEventListener('click', () => {
+    const open = recordsToggle.getAttribute('aria-expanded') !== 'true'
+    recordsToggle.setAttribute('aria-expanded', String(open))
+    recordsBody.hidden = !open
+  })
+  const records = h('section', { class: 'paper rec-panel record-panel', 'data-testid': 'records' }, recordsToggle, recordsBody)
 
   return h(
     'main',
     { class: 'screen word' },
     topBar({ title: hanzi(word, app.settings.script), back: { label: '単語リスト', onClick: () => app.go('words') }, onSettings: () => app.go('settings') }).el,
-    h('section', { class: 'intro' }, pairCard(word, app.settings.script), word.example ? exampleSlip(word.example, app.settings.script, word.id) : null),
+    h(
+      'section',
+      { class: 'intro' },
+      pairCard(word, app.settings.script),
+      word.example ? exampleSlip(word.example, app.settings.script, word.id) : null,
+    ),
     recordPanel(word.id, !!word.example),
-    listSection('カードの記録', rows, 'もう覚えた・今は休みたい単語は「お休み」にすると、もどすまで復習に出ません。'),
+    records,
   )
 }

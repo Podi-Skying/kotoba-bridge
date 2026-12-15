@@ -3,12 +3,15 @@
 // standard audio (speech.ts): it never plays or replaces the app's clips,
 // and never changes boxes.
 
-import { canRecord, startRecording, type Session, type StartError } from '../recordings/recorder'
+import { canRecord, startRecording, stopActiveRecording, type Session, type StartError } from '../recordings/recorder'
+import { reducedMotion, spring } from './motion'
 import { clock, limitFor, MIN_BYTES, MIN_DURATION_MS, next, STATUS_TEXT, type RecEvent, type RecordingKind, type RecState } from '../recordings/machine'
 import { deleteRecording, getRecording, markSaved, putRecording, type UserRecording } from '../recordings/store'
 import { cloudAccount, deleteFromDrive, downloadFromDrive, needsSignIn, remoteIndex, saveToDrive } from '../recordings/cloud'
 import { visibleTo, type RemoteRecording } from '../recordings/remote'
 import { signIn } from '../sync/sync'
+import { hasOwnVoice, ownVoiceMissing, refreshOwnVoices, setVoiceOverride, voiceDefault, voiceOverride } from '../recordings/voice'
+import { segmented } from './components'
 import { stopSpeech } from './speech'
 import { h, icons, svg } from './dom'
 
@@ -46,6 +49,31 @@ function recordRow(wordId: string, kind: RecordingKind): HTMLElement {
   const meter = h('span', { class: 'rec-meter', 'aria-hidden': 'true' }, h('span', { class: 'rec-meter-fill' }))
   const buttons = h('div', { class: 'rec-buttons' })
   const help = h('p', { class: 'rec-help', hidden: true, 'data-testid': `rec-help-${kind}` }, PERMISSION_HELP)
+  // お手本の声: play this word / example with the AI voice or this saved recording.
+  const slot = { wordId, kind }
+  const voiceHint = h('p', { class: 'rec-voice-hint', 'data-testid': `voice-hint-${kind}` })
+  const drawVoiceHint = () => {
+    voiceHint.textContent = ownVoiceMissing(slot) ? '保存した録音がまだないので、AI の声で再生します。' : hasOwnVoice(slot) && (voiceOverride(slot) ?? voiceDefault()) === 'own' ? 'スピーカーのボタンで 自分の声が流れます（ゆっくりは AI の声）。' : ''
+    voiceHint.hidden = !voiceHint.textContent
+  }
+  const voiceRow = h(
+    'div',
+    { class: 'rec-voice' },
+    h('span', { class: 'rec-voice-label' }, 'お手本の声'),
+    segmented(
+      `${KIND_LABEL[kind]}のお手本の声`,
+      [
+        { value: 'ai', label: 'AI', testId: `voice-ai-${kind}` },
+        { value: 'own', label: '自分の声', testId: `voice-own-${kind}` },
+      ],
+      voiceOverride(slot) ?? voiceDefault(),
+      (v) => {
+        setVoiceOverride(slot, v)
+        drawVoiceHint()
+      },
+    ),
+  )
+  drawVoiceHint()
   const row = h(
     'div',
     { class: 'rec-row', 'data-kind': kind, 'data-testid': `rec-${kind}` },
@@ -54,6 +82,8 @@ function recordRow(wordId: string, kind: RecordingKind): HTMLElement {
     status,
     buttons,
     help,
+    voiceRow,
+    voiceHint,
   )
 
   const send = (e: RecEvent) => {
@@ -161,6 +191,7 @@ function recordRow(wordId: string, kind: RecordingKind): HTMLElement {
         rec = await putRecording({ wordId, kind, languageCode: 'zh-CN', blob, mimeType: r.mimeType, durationMs: r.durationMs, bytes: blob.size, createdAt: r.createdAt, saved: true, driveFileId: r.driveFileId, owner: cloudAccount() ?? undefined })
         remote = undefined
         draw()
+        void refreshOwnVoices().then(drawVoiceHint)
       } catch (e) {
         status.textContent = needsSignIn(e) ? 'Google のログインの期限が切れました。設定から「もう一度ログイン」してください。' : 'ダウンロードできませんでした。オフラインかもしれません。'
         return
@@ -173,7 +204,8 @@ function recordRow(wordId: string, kind: RecordingKind): HTMLElement {
     stopSpeech()
     const a = new Audio(URL.createObjectURL(rec.blob))
     a.dataset.key = rec.key
-    const playBtn = buttons.querySelector<HTMLElement>(`[data-testid="rec-play-${kind}"] span`)
+    // The label, not the icon (the first span holds the SVG: writing text there broke the button).
+    const playBtn = buttons.querySelector<HTMLElement>(`[data-testid="rec-play-${kind}"] > span:last-child`)
     if (playBtn) playBtn.textContent = '止める'
     a.addEventListener('ended', () => {
       if (playBtn) playBtn.textContent = '聞く'
@@ -199,6 +231,7 @@ function recordRow(wordId: string, kind: RecordingKind): HTMLElement {
       rec = { ...rec, saved: true, ...cloud }
       previousRemoteId = undefined
       send({ type: 'save_ok' })
+      void refreshOwnVoices().then(drawVoiceHint)
     } catch (e) {
       // The recording stays on this iPhone as a draft either way.
       failure = needsSignIn(e) ? 'sign-in' : 'other'
@@ -223,6 +256,7 @@ function recordRow(wordId: string, kind: RecordingKind): HTMLElement {
     remote = undefined
     previousRemoteId = undefined
     send({ type: 'delete' })
+    void refreshOwnVoices().then(drawVoiceHint)
   }
 
   draw()
@@ -242,18 +276,16 @@ function recordRow(wordId: string, kind: RecordingKind): HTMLElement {
   return row
 }
 
+function recordNote(): HTMLElement {
+  return h('p', { class: 'rec-note' }, cloudAccount()
+      ? 'お手本を聞いてから、自分の声で言ってみよう。録音は練習用で、ボックスや成績には影響しません。「保存する」で あなたの Google ドライブ（このアプリ専用の見えないフォルダ）に保存され、ほかの端末でも聞けます。記録のバックアップファイルには入りません。'
+      : 'お手本を聞いてから、自分の声で言ってみよう。録音は練習用で、ボックスや成績には影響しません。録音はこのiPhoneの中に保存されます（記録のバックアップファイルには入りません）。設定で Google にログインすると、ドライブに保存して ほかの端末でも聞けます。')
+}
+
 /** The expandable 発音れんしゅう section under the cards of a word. */
 export function recordPanel(wordId: string, hasExample: boolean): HTMLElement {
   const bodyId = `rec-body-${wordId}`
-  const body = h(
-    'div',
-    { class: 'rec-body', id: bodyId, hidden: true },
-    recordRow(wordId, 'word'),
-    hasExample ? recordRow(wordId, 'sentence') : '',
-    h('p', { class: 'rec-note' }, cloudAccount()
-      ? 'お手本を聞いてから、自分の声で言ってみよう。録音は練習用で、ボックスや成績には影響しません。「保存する」で あなたの Google ドライブ（このアプリ専用の見えないフォルダ）に保存され、ほかの端末でも聞けます。記録のバックアップファイルには入りません。'
-      : 'お手本を聞いてから、自分の声で言ってみよう。録音は練習用で、ボックスや成績には影響しません。録音はこのiPhoneの中に保存されます（記録のバックアップファイルには入りません）。設定で Google にログインすると、ドライブに保存して ほかの端末でも聞けます。'),
-  )
+  const body = h('div', { class: 'rec-body', id: bodyId, hidden: true }, recordRow(wordId, 'word'), hasExample ? recordRow(wordId, 'sentence') : '', recordNote())
   const toggle = h(
     'button',
     { class: 'rec-toggle', 'aria-expanded': 'false', 'aria-controls': bodyId, 'data-testid': 'rec-toggle' },
@@ -270,3 +302,75 @@ export function recordPanel(wordId: string, hasExample: boolean): HTMLElement {
 }
 
 export { stopPlayback as stopRecordingPlayback }
+
+// ------------------------------------------------------------ entry points on the cards
+
+let sheetOpen = false
+
+/** The recorder for one word as a sheet over any screen (study card, 自動再生). */
+export function openRecorder(wordId: string, hasExample: boolean, title: string, onClose?: () => void) {
+  if (sheetOpen) return
+  sheetOpen = true
+  const returnFocus = document.activeElement as HTMLElement | null
+  const heading = h('h2', { id: 'rec-sheet-title', class: 'rec-sheet-title', tabindex: '-1' }, `発音れんしゅう　${title}`)
+  const done = h('button', { class: 'btn plain rec-sheet-done', 'data-testid': 'rec-sheet-done', onclick: () => close() }, '閉じる')
+  const card = h(
+    'div',
+    { class: 'paper rec-sheet', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rec-sheet-title', 'data-testid': 'rec-sheet' },
+    h('div', { class: 'rec-sheet-head' }, heading, done),
+    recordRow(wordId, 'word'),
+    hasExample ? recordRow(wordId, 'sentence') : '',
+    recordNote(),
+  )
+  const backdrop = h('div', { class: 'sheet-backdrop', onclick: () => close() })
+  const layer = h('div', { class: 'sheet-layer rec-layer' }, backdrop, card)
+  document.body.append(layer)
+  const still = reducedMotion()
+  backdrop.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' })
+  if (still) card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 })
+  else spring(card.getBoundingClientRect().height || 480, 0, { damping: 1, response: 0.32, onUpdate: (y) => (card.style.transform = `translateY(${y}px)`) })
+  heading.focus({ preventScroll: true })
+  const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
+  document.addEventListener('keydown', onKey)
+  const onLeave = () => close(true)
+  window.addEventListener('hashchange', onLeave)
+
+  function close(instant = false) {
+    if (!sheetOpen) return
+    sheetOpen = false
+    // A recording in progress stops; what was recorded stays as a draft.
+    stopActiveRecording()
+    stopPlayback()
+    document.removeEventListener('keydown', onKey)
+    window.removeEventListener('hashchange', onLeave)
+    const finish = () => {
+      layer.remove()
+      if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true })
+      onClose?.()
+    }
+    if (instant) return finish()
+    backdrop.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-in' })
+    if (still) card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160 }).onfinish = finish
+    else spring(0, card.getBoundingClientRect().height || 480, { damping: 1, response: 0.28, onUpdate: (y) => (card.style.transform = `translateY(${y}px)`), onComplete: finish })
+  }
+}
+
+/** Small 「録音」 button for a card: opens the recorder for that word. */
+export function recordButton(wordId: string, hasExample: boolean, title: string, label = '録音', testId = 'rec-open'): HTMLElement {
+  return h(
+    'button',
+    {
+      class: 'rec-open',
+      'data-testid': testId,
+      'aria-label': `${title}を録音する（発音れんしゅう）`,
+      onclick: (e: Event) => {
+        e.stopPropagation()
+        openRecorder(wordId, hasExample, title)
+      },
+      // Taps on the button never start a card swipe.
+      onpointerdown: (e: Event) => e.stopPropagation(),
+    },
+    svg(icons.mic),
+    h('span', {}, label),
+  )
+}

@@ -17,6 +17,10 @@ import {
 } from '../core/audioTrack'
 import { stepsForWord, type RunnerState, type SlideshowPrefs, type Step } from '../core/slideshow'
 import { clipUrl } from './speech'
+import { ownVoiceUrl } from '../recordings/voice'
+
+/** One resolver for every sound: the learner's recording when chosen, else the AI clip. */
+const soundUrl = (id: string, slow: boolean) => ownVoiceUrl(id, slow) ?? clipUrl(id, slow)
 
 export interface TrackIO {
   show(step: Step, wordIndex: number, dir: 1 | -1 | 0): void
@@ -79,7 +83,7 @@ export class TrackPlayer {
   private unlockUrl = URL.createObjectURL(new Blob([silentWav()], { type: 'audio/wav' }))
 
   constructor(
-    private readonly words: readonly Word[],
+    private words: readonly Word[],
     private readonly prefs: SlideshowPrefs,
     private readonly io: TrackIO,
   ) {
@@ -134,11 +138,11 @@ export class TrackPlayer {
       const [a, b] = this.ranges[i]
       p = (async () => {
         const urls = new Set<string>()
-        const probe = planChunk(this.words, a, b, this.prefs, (id, slow) => clipUrl(id, slow), () => 0)
+        const probe = planChunk(this.words, a, b, this.prefs, soundUrl, () => 0)
         for (const s of probe.segments) if (s.url) urls.add(s.url)
         const pcm = new Map<string, Float32Array>()
         await Promise.all([...urls].map(async (u) => pcm.set(u, await decodeClip(u))))
-        const plan = planChunk(this.words, a, b, this.prefs, (id, slow) => clipUrl(id, slow), (u) => pcm.get(u)!.length / SAMPLE_RATE)
+        const plan = planChunk(this.words, a, b, this.prefs, soundUrl, (u) => pcm.get(u)!.length / SAMPLE_RATE)
         const samples = renderSamples(plan, (u) => pcm.get(u)!)
         const url = URL.createObjectURL(new Blob([encodeWav(samples)], { type: 'audio/wav' }))
         return { plan, url, cut: false }
@@ -205,9 +209,9 @@ export class TrackPlayer {
     this.lastT = t
     this.cueIndex = -1
     this.sync()
-    if (play && this.wantPlay) await a.play().catch(() => this.stopPlaying())
     // For tests and debugging, once loaded: [wordIndex, stepIndex, start] of each step.
     a.dataset.cues = JSON.stringify(c.plan.cues.map((x) => [x.wordIndex, x.stepIndex, Math.round(x.start * 1000) / 1000]))
+    if (play && this.wantPlay) await a.play().catch(() => this.stopPlaying())
     this.emit()
     this.prune()
     if (this.chunkIndex + 1 < this.ranges.length) void this.chunk(this.chunkIndex + 1).catch(() => {})
@@ -263,6 +267,11 @@ export class TrackPlayer {
       return
     }
     if (this.chunkIndex + 1 >= this.ranges.length) {
+      if (this.prefs.loop) {
+        // くりかえし: the same element goes on (still allowed in the background).
+        await this.restartWith(this.nextRound?.() ?? this.words)
+        return
+      }
       this.wantPlay = false
       this.ended = 'done'
       this.emit()
@@ -333,6 +342,25 @@ export class TrackPlayer {
 
   next() {
     if (this.wordIndex + 1 < this.words.length) void this.goToWord(this.wordIndex + 1, 1)
+    else if (this.prefs.loop && this.words.length) void this.restartWith(this.nextRound?.() ?? this.words)
+  }
+
+  /** くりかえし: gives the word order for the next round (a new shuffle). */
+  nextRound?: () => readonly Word[]
+
+  /** Starts over from the first word with this list, on the same audio element. */
+  async restartWith(words: readonly Word[]) {
+    for (const p of this.chunks.values()) void p.then((c) => URL.revokeObjectURL(c.url)).catch(() => {})
+    this.chunks.clear()
+    this.words = words
+    this.ranges = chunkRanges(words.length)
+    this.current = null
+    this.wordIndex = 0
+    this.stepIndex = 0
+    this.cueIndex = -1
+    this.io.show(stepsForWord(words[0], this.prefs)[0], 0, 1)
+    this.emit()
+    await this.load(0, 0, this.wantPlay)
   }
 
   prev() {

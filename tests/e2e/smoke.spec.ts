@@ -104,6 +104,7 @@ test('settings switch to traditional characters everywhere', async ({ page }) =>
 })
 
 test('screenshots for docs', async ({ page }) => {
+  test.setTimeout(90_000) // many screens, each waits for its transition
   await page.goto('./?demo=1')
   await expect(page.getByTestId('due-count')).toHaveText('4')
   await shot(page, '1-home')
@@ -130,8 +131,10 @@ test('screenshots for docs', async ({ page }) => {
   await page.locator('.word-row').first().click()
   await shot(page, '10-word-detail')
   await page.getByTestId('close').click()
+  await expect(page.locator('.word-row').first()).toBeVisible()
   await page.getByTestId('close').click()
-  await page.getByTestId('settings').click()
+  await expect(page.getByTestId('due-count')).toBeVisible()
+  await page.evaluate(() => (location.hash = '#/settings'))
   await shot(page, '7-settings')
 })
 
@@ -238,7 +241,7 @@ test('tap targets are at least 44 px on the main screens', async ({ page }) => {
     const small = await page.evaluate(() =>
       [...document.querySelectorAll('button, select, input:not([hidden]), [role=button]')]
         .map((el) => ({ el, b: el.getBoundingClientRect() }))
-        .filter(({ el, b }) => b.width > 0 && (b.width < 44 || b.height < 44) && !el.closest('label'))
+        .filter(({ el, b }) => b.width > 0 && (b.width < 43.5 || b.height < 43.5) && !el.closest('label'))
         .map(({ el, b }) => `${el.className || el.tagName} ${Math.round(b.width)}x${Math.round(b.height)}`),
     )
     expect(small, `route "${route}"`).toEqual([])

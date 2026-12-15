@@ -9,6 +9,7 @@ import {
   resolveClip,
   type AudioManifest,
 } from '../core/audio'
+import { ownVoiceUrl } from '../recordings/voice'
 
 let preferredURI = ''
 let manifest: AudioManifest = EMPTY_MANIFEST
@@ -121,7 +122,8 @@ export function playSpeech(text: string, opts: SpeakOptions & { lang?: 'zh' | 'j
   const lang = opts.lang ?? 'zh'
   stop()
   const token = ++playToken
-  const url = opts.id ? resolveClip(manifest, opts.id, slow, import.meta.env.BASE_URL) : null
+  // The learner's own recording when they chose it (お手本の声), else the AI clip.
+  const url = opts.id ? (ownVoiceUrl(opts.id, slow) ?? resolveClip(manifest, opts.id, slow, import.meta.env.BASE_URL)) : null
   return new Promise<void>((resolve) => {
     let done = false
     const finish = () => {

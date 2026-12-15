@@ -1,3 +1,4 @@
+import { recordButton } from '../ui/recordPanel'
 import { soraSays } from '../ui/sora'
 import type { App } from '../app'
 import { wordById } from '../core/content'
@@ -47,7 +48,13 @@ export async function learnScreen(app: App): Promise<HTMLElement> {
   function intro(i: number, dir: 1 | -1 = 1, velocity = 0) {
     const word = wordById(app.lesson, wordIds[i])
     const last = i + 1 >= wordIds.length
-    const cards = h('div', { class: 'swipe-area' }, pairCard(word, app.settings.script), word.example ? exampleSlip(word.example, app.settings.script, word.id) : null)
+    const hasEx = !!word.example
+    const cards = h(
+      'div',
+      { class: 'swipe-area' },
+      pairCard(word, app.settings.script, true, recordButton(word.id, hasEx, word.simplified, '録音', 'rec-open-word')),
+      word.example ? exampleSlip(word.example, app.settings.script, word.id, recordButton(word.id, hasEx, word.simplified, '録音', 'rec-open-example')) : null,
+    )
     // Swipe the cards like turning a page: left = next word, right = previous.
     horizontalPager(cards, {
       canGo: (d) => (d === 1 ? true : i > 0),

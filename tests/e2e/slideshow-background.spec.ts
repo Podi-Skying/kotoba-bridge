@@ -106,3 +106,26 @@ test('clips that cannot load fall back to clip-by-clip playback', async ({ page 
   await page.getByTestId('ss-play').click()
   await expect(page.getByTestId('ss-face')).toHaveText('意味', { timeout: 8000 })
 })
+
+test('くりかえし: after the last word it starts again and keeps playing', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('kb-slideshow', JSON.stringify({ pause: 1, range: 'due' })))
+  await page.goto('./?demo=1#/slideshow')
+  const loop = page.getByTestId('ss-loop')
+  await expect(loop).toHaveAttribute('aria-pressed', 'false')
+  await loop.click()
+  await expect(loop).toHaveAttribute('aria-pressed', 'true')
+  await expect(loop).toHaveAttribute('aria-label', 'くりかえし オン')
+  expect(JSON.parse((await page.evaluate(() => localStorage.getItem('kb-slideshow')))!).loop).toBe(true)
+  await page.getByTestId('ss-play').click()
+  await expect(audio(page)).toHaveAttribute('data-cues', /\[/)
+  const total = (await page.getByTestId('ss-counter').textContent())!.split(' / ')[1]
+  const list = await cues(page)
+  await seek(page, list[list.length - 1][2])
+  await expect(page.getByTestId('ss-counter')).toHaveText(`${total} / ${total}`)
+  // The file ends: back to the first word, still playing.
+  await expect(page.getByTestId('ss-counter')).toHaveText(`1 / ${total}`, { timeout: 10_000 })
+  await expect(page.getByTestId('ss-play')).toHaveAttribute('aria-label', '一時停止')
+  await expect(page.getByTestId('ss-ended')).toBeHidden()
+  await page.waitForTimeout(300)
+  await page.screenshot({ path: 'docs/screens/33-slideshow-loop.png' })
+})

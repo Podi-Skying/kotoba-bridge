@@ -1,3 +1,5 @@
+import { loadOwnVoices } from './recordings/voice'
+import { startUpdateWatch } from './pwa/update'
 import './style.css'
 import type { App } from './app'
 import { LESSON_5 } from './core/content'
@@ -37,9 +39,11 @@ async function start() {
   // iOS Safari shows :active press states only when a touch listener exists.
   document.addEventListener('touchstart', () => {}, { passive: true })
   await loadAudioManifest()
+  void loadOwnVoices()
   void requestPersistence()
   // Google sync. Reads the sign-in answer from the address before the router does.
   startAutoSync()
+  startUpdateWatch()
 
   let renderId = 0
   let lastDepth = -1

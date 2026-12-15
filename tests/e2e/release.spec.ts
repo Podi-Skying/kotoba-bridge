@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { RELEASE } from '../../src/data/release'
 
 // 「新しくなったよ」: one note after an update, on the home screen only.
 
@@ -14,7 +15,7 @@ test('an existing learner sees the latest note once; OK dismisses it for good', 
   const note = page.getByTestId('release-note')
   await expect(note).toBeVisible()
   await expect(note).toContainText('新しくなったよ')
-  await expect(note.locator('li')).toHaveCount(4)
+  await expect(note.locator('li')).toHaveCount(RELEASE.bullets.length)
   await expect(page.locator('.release-title')).toBeFocused()
   await page.waitForTimeout(600)
   await page.screenshot({ path: 'docs/screens/29-release-note.png' })

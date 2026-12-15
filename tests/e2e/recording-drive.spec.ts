@@ -100,7 +100,7 @@ test('save to Drive, record again replaces the file, delete removes it', async (
   const mock = await setup(page)
   await page.goto('./?demo=1#/word/L05-W01')
   await page.getByTestId('rec-toggle').click()
-  await expect(page.locator('.rec-note')).toContainText('Google ドライブ')
+  await expect(page.locator('.rec-body .rec-note')).toContainText('Google ドライブ')
   await record(page, 'word')
   await page.getByTestId('rec-save-word').click()
   await expect(page.getByTestId('rec-status-word')).toContainText('Google ドライブに保存しました')

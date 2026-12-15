@@ -165,6 +165,33 @@ describe('runner timing', () => {
     expect(states.at(-1)).toMatchObject({ playing: false, ended: 'done' })
   })
 
+  it('くりかえし: after the last word it starts again from the first, without stopping', async () => {
+    const { runner, events, states } = setup({ loop: true }, ['L05-W27'])
+    runner.play()
+    await vi.advanceTimersByTimeAsync(13_000)
+    expect(events).toContain('12s show 0:word-zh')
+    expect(states.at(-1)).toMatchObject({ playing: true })
+    expect(states.some((s) => s.ended)).toBe(false)
+  })
+
+  it('くりかえし: next at the last word wraps to the first', async () => {
+    const { runner, events } = setup({ loop: true })
+    runner.seek(1)
+    runner.next()
+    await vi.advanceTimersByTimeAsync(10)
+    expect(runner.state.wordIndex).toBe(0)
+    expect(events.at(-1)).toBe('0s show 0:word-zh')
+    const off = setup({ loop: false })
+    off.runner.seek(1)
+    off.runner.next()
+    expect(off.runner.state.wordIndex).toBe(1)
+  })
+
+  it('くりかえし is saved with the other prefs', () => {
+    expect(parsePrefs({ loop: true }).loop).toBe(true)
+    expect(parsePrefs({ loop: 'yes' }).loop).toBe(false)
+  })
+
   it('pause stops at once; play replays the same step', async () => {
     const { runner, events } = setup()
     runner.play()
