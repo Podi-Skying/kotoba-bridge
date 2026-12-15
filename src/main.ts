@@ -11,6 +11,7 @@ import { settingsScreen, voiceScreen } from './screens/settings'
 import { setSoundsEnabled } from './ui/sound'
 import { enterFrom } from './ui/motion'
 import { isOnboarded, welcomeScreen } from './screens/welcome'
+import { onSyncMerged, startAutoSync } from './sync/sync'
 
 const root = document.getElementById('app')!
 
@@ -33,6 +34,8 @@ async function start() {
   document.addEventListener('touchstart', () => {}, { passive: true })
   await loadAudioManifest()
   void requestPersistence()
+  // Google sync. Reads the sign-in answer from the address before the router does.
+  startAutoSync()
 
   let renderId = 0
   let lastDepth = -1
@@ -72,6 +75,15 @@ async function start() {
     if (lastDepth >= 0 && d !== lastDepth) enterFrom(screen, d > lastDepth ? 1 : -1)
     lastDepth = d
   }
+
+  // Progress from another device arrived: show it, unless a lesson is in progress.
+  onSyncMerged(async () => {
+    Object.assign(app.settings, await getSettings())
+    setPreferredVoice(app.settings.voiceURI)
+    setSoundsEnabled(app.settings.sounds)
+    const [route, arg] = location.hash.replace(/^#\/?/, '').split('/')
+    if (route === '' || route === 'words' || (route === 'settings' && !arg)) void render()
+  })
 
   window.addEventListener('hashchange', () => void render())
   await render()

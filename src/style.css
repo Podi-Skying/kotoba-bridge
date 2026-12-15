@@ -660,3 +660,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 /* Drag surfaces: no text selection or native image drag mid-gesture. */
 .swipe-area, .welcome-stage, .tile, .sora img { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
 .swipe-area *, .welcome-stage *, .tile * { -webkit-user-drag: none; }
+
+/* Google mark sits on white, as Google's sign-in button guidelines ask. */
+.row-icon.google { background: #fff; padding: 5px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.row-with-icon.destructive { color: var(--error); }
+.list-row:disabled { color: var(--ink-3); }
+.list-label .list-label { flex: none; }

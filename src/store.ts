@@ -11,8 +11,10 @@ import {
   type ReviewLog,
   type Settings,
 } from './core/backup'
+import { logKey } from './sync/merge'
 
-// Progress lives in IndexedDB on this device only. Lesson content is
+// Progress lives in IndexedDB on this device (and, after Google sign-in,
+// also in the learner's own Google Drive: see sync/). Lesson content is
 // read-only JSON bundled with the app.
 
 interface KotobaDB extends DBSchema {
@@ -22,6 +24,17 @@ interface KotobaDB extends DBSchema {
 }
 
 let dbPromise: Promise<IDBPDatabase<KotobaDB>> | null = null
+
+// Tells the sync that progress changed here, so it can upload soon.
+const changeListeners = new Set<() => void>()
+export function onLocalChange(fn: () => void) {
+  changeListeners.add(fn)
+}
+const changed = () => changeListeners.forEach((fn) => fn())
+const newId = () =>
+  typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 
 function db() {
   dbPromise ??= openDB<KotobaDB>('kotoba-bridge', 1, {
@@ -48,8 +61,10 @@ export async function getSettings(): Promise<Settings> {
   return { ...DEFAULT_SETTINGS, ...((await (await db()).get('settings', 'main')) ?? {}) }
 }
 
-export async function saveSettings(s: Settings) {
+export async function saveSettings(s: Settings, now = new Date()) {
+  s.updatedAt = now.toISOString()
   await (await db()).put('settings', s, 'main')
+  changed()
 }
 
 export async function allCards(): Promise<LearningCard[]> {
@@ -57,7 +72,8 @@ export async function allCards(): Promise<LearningCard[]> {
 }
 
 async function log(entry: Omit<ReviewLog, 'answeredAt'>, now: Date) {
-  await (await db()).add('logs', { ...entry, answeredAt: now.toISOString() })
+  await (await db()).add('logs', { ...entry, id: newId(), answeredAt: now.toISOString() })
+  changed()
 }
 
 export async function dueToday(now = new Date()): Promise<LearningCard[]> {
@@ -92,7 +108,8 @@ export async function passFirstTest(wordId: string, skill: SkillType, now = new 
   const id = cardId(wordId, skill)
   await log({ cardId: id, wordId, skill, correct: true, isPractice: false, mode: 'learn', boxBefore: 0, boxAfter: 1 }, now)
   if (await d.get('cards', id)) return
-  await d.put('cards', { ...firstCard(id, now), wordId, skill, createdDay: dayOf(now) })
+  await d.put('cards', { ...firstCard(id, now), wordId, skill, createdDay: dayOf(now), updatedAt: now.toISOString() })
+  changed()
 }
 
 export async function logLearnMiss(wordId: string, skill: SkillType, isPractice: boolean, now = new Date()) {
@@ -105,7 +122,7 @@ export async function answerReview(card: LearningCard, correct: boolean, isPract
   const current = (await d.get('cards', card.id)) ?? card
   let next = current
   if (!isPractice) {
-    next = { ...current, ...answer(current, correct, now) }
+    next = { ...current, ...answer(current, correct, now), updatedAt: now.toISOString() }
     if (correct) delete next.lapsedFromBox
     await d.put('cards', next)
   }
@@ -129,6 +146,30 @@ export async function importBackup(b: Backup) {
   for (const c of b.cards) await tx.objectStore('cards').put(c)
   for (const l of b.logs) await tx.objectStore('logs').add(l)
   await tx.objectStore('settings').put(b.settings, 'main')
+  await tx.done
+  replaceListeners.forEach((fn) => fn())
+}
+
+// A restore replaces everything: the next sync uploads this device's copy
+// instead of merging the old cloud copy back in.
+const replaceListeners = new Set<() => void>()
+export function onRestore(fn: () => void) {
+  replaceListeners.add(fn)
+}
+
+/** Writes the merged copy from a sync: changed cards, answers not seen here yet, and the settings. */
+export async function applySync(cards: LearningCard[], logs: ReviewLog[], settings: Settings) {
+  const d = await db()
+  const tx = d.transaction(['cards', 'logs', 'settings'], 'readwrite')
+  const cardStore = tx.objectStore('cards')
+  for (const c of cards) {
+    const mine = await cardStore.get(c.id)
+    if (!mine || JSON.stringify(mine) !== JSON.stringify(c)) await cardStore.put(c)
+  }
+  const logStore = tx.objectStore('logs')
+  const have = new Set((await logStore.getAll()).map(logKey))
+  for (const l of logs) if (!have.has(logKey(l))) await logStore.add(l)
+  await tx.objectStore('settings').put(settings, 'main')
   await tx.done
 }
 

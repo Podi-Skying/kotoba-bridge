@@ -6,6 +6,7 @@ import { h, icons, svg } from '../ui/dom'
 import { chevron, listRow, listSection, rowIcon, segmented, stepper, toggle, topBar } from '../ui/components'
 import { chineseVoices, clipCount, onVoicesReady, setPreferredVoice, speak } from '../ui/speech'
 import { setSoundsEnabled } from '../ui/sound'
+import { accountSection } from './account'
 
 /** Settings as an iOS grouped list on paper. */
 export async function settingsScreen(app: App): Promise<HTMLElement> {
@@ -72,6 +73,7 @@ export async function settingsScreen(app: App): Promise<HTMLElement> {
     'main',
     { class: 'screen settings' },
     bar.el,
+    accountSection(),
     listSection(
       '文字',
       [
@@ -128,7 +130,7 @@ export async function settingsScreen(app: App): Promise<HTMLElement> {
         'span',
         {},
         status,
-        '学習の記録は この iPhone のブラウザの中だけに保存されます。ホーム画面のアイコンを削除したり、Safari のWebサイトデータを消去したりすると、記録も消えます。ときどき書き出して保存してください。',
+        'Google でログインしていないときは、記録は この iPhone の中だけに保存されます。ホーム画面のアイコンを削除したり、Safari のWebサイトデータを消去したりすると、記録も消えます。ときどき書き出して保存してください。',
         h('br'),
         persisted ? '保存領域：保護されています。' : '保存領域：ブラウザが必要に応じて削除する可能性があります。',
       ),

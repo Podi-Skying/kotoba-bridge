@@ -9,9 +9,13 @@ export interface LearningCard extends CardState {
   skill: SkillType
   /** Day the card was created (YYYY-MM-DD); used for the daily new-word limit. */
   createdDay: string
+  /** When this card was last written (ISO). Google sync keeps the newer copy. */
+  updatedAt?: string
 }
 
 export interface ReviewLog {
+  /** Unique id, so the same answer is never counted twice when devices sync. */
+  id?: string
   cardId: string
   wordId: string
   skill: SkillType
@@ -32,6 +36,8 @@ export interface Settings {
   voiceURI: string
   /** Short, quiet sounds for right and wrong answers. */
   sounds: boolean
+  /** When the learner last changed a setting (ISO). Google sync keeps the newer settings. */
+  updatedAt?: string
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -87,6 +93,7 @@ export function parseBackup(text: string): Backup {
     }
     if (c.lastAnsweredDay && isValidDay(c.lastAnsweredDay)) card.lastAnsweredDay = c.lastAnsweredDay
     if (c.lapsedFromBox !== undefined) card.lapsedFromBox = clampBox(Number(c.lapsedFromBox))
+    if (typeof c.updatedAt === 'string') card.updatedAt = c.updatedAt
     return card
   })
   const s = { ...DEFAULT_SETTINGS, ...(b.settings ?? {}) }
@@ -97,6 +104,7 @@ export function parseBackup(text: string): Backup {
     voiceURI: typeof s.voiceURI === 'string' ? s.voiceURI : '',
     sounds: s.sounds !== false,
   }
+  if (typeof s.updatedAt === 'string') settings.updatedAt = s.updatedAt
   return {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
