@@ -9,6 +9,7 @@ import { allCards, allLogs, setSuspended } from '../store'
 import { h, icons, svg } from '../ui/dom'
 import { exampleSlip, listRow, listSection, pairCard, paperCard, rubyText, toggle, topBar } from '../ui/components'
 import { speak } from '../ui/speech'
+import { recordPanel } from '../ui/recordPanel'
 
 type Filter = 'all' | 'due' | 'wrong' | 'rest' | 'new'
 const FILTERS: { value: Filter; label: string }[] = [
@@ -161,6 +162,7 @@ export async function wordDetailScreen(app: App, id: string): Promise<HTMLElemen
     { class: 'screen word' },
     topBar({ title: hanzi(word, app.settings.script), back: { label: '単語リスト', onClick: () => app.go('words') }, onSettings: () => app.go('settings') }).el,
     h('section', { class: 'intro' }, pairCard(word, app.settings.script), word.example ? exampleSlip(word.example, app.settings.script, word.id) : null),
+    recordPanel(word.id, !!word.example),
     listSection('カードの記録', rows, 'もう覚えた・今は休みたい単語は「お休み」にすると、もどすまで復習に出ません。'),
   )
 }

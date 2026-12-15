@@ -9,6 +9,8 @@ import { reviewScreen } from './screens/review'
 import { wordDetailScreen, wordsScreen } from './screens/words'
 import { slideshowScreen } from './screens/slideshow'
 import { statsScreen } from './screens/stats'
+import { stopActiveRecording } from './recordings/recorder'
+import { stopRecordingPlayback } from './ui/recordPanel'
 import { settingsScreen, voiceScreen } from './screens/settings'
 import { setSoundsEnabled } from './ui/sound'
 import { enterFrom } from './ui/motion'
@@ -44,6 +46,9 @@ async function start() {
   const depth = (route: string, arg?: string) => (route === '' ? 0 : arg || route === 'slideshow' ? 2 : 1)
   async function render() {
     const id = ++renderId
+    // Leaving a page stops a recording (it is kept as a draft) and its playback.
+    stopActiveRecording()
+    stopRecordingPlayback()
     const [route, arg] = location.hash.replace(/^#\/?/, '').split('/')
     let screen: HTMLElement
     switch (route) {

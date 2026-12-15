@@ -790,3 +790,36 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .reminder-preview { font-size: var(--t-subhead); line-height: 1.45; }
 .time-select { appearance: none; -webkit-appearance: none; border: 0; border-radius: 8px; min-height: 44px; padding: 6px 14px; background: var(--paper-2); color: var(--ink); font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; }
 a.list-row { color: inherit; text-decoration: none; }
+
+/* ------------------------------------------------------------ 発音れんしゅう (own recordings) */
+
+.rec-panel { align-items: stretch; text-align: left; padding: 0; overflow: hidden; }
+.rec-toggle { display: flex; align-items: center; gap: var(--s-2); width: 100%; min-height: 52px; padding: var(--s-3) var(--s-4); border: 0; background: none; font-weight: 700; text-align: left; }
+.rec-toggle > .icon { width: 22px; height: 22px; color: var(--red); flex: none; }
+.rec-toggle > span:first-of-type { flex: 1; }
+.rec-chevron { display: inline-flex; width: 18px; height: 18px; flex: none; }
+.rec-chevron svg { width: 18px; height: 18px; transition: transform 200ms ease; }
+.rec-toggle[aria-expanded='true'] .rec-chevron svg { transform: rotate(90deg); }
+.rec-body { display: flex; flex-direction: column; gap: var(--s-3); padding: 0 var(--s-4) var(--s-4); }
+.rec-row { display: flex; flex-direction: column; gap: var(--s-1); padding: var(--s-3); border-radius: 12px; background: var(--paper-2); }
+.rec-head { display: flex; justify-content: space-between; align-items: baseline; }
+.rec-kind { font-weight: 800; color: var(--red); font-size: var(--t-footnote); }
+.rec-time { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--red); }
+.rec-meter[hidden] { display: none; }
+.rec-meter { display: block; height: 4px; border-radius: 2px; background: rgba(212, 42, 42, 0.18); overflow: hidden; }
+.rec-meter-fill { display: block; height: 100%; background: var(--red); transform-origin: left; transform: scaleX(0); transition: transform 200ms linear; }
+.rec-status { margin: 0; color: var(--ink-2); font-size: var(--t-subhead); }
+.rec-row[data-state='recording'] .rec-status { color: var(--red); font-weight: 700; }
+.rec-buttons { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.rec-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; font-weight: 700; font-size: var(--t-subhead); background: var(--paper); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15); }
+.rec-btn .icon { width: 18px; height: 18px; flex: none; }
+.rec-btn > span:last-child { white-space: nowrap; }
+.rec-btn.red { background: var(--red); color: #fff; }
+.rec-btn.blue { background: var(--blue-tint); color: var(--blue); }
+.rec-btn.green { background: var(--green-tint); color: var(--success); }
+.rec-btn.plain { color: var(--ink-2); }
+.rec-btn:disabled { opacity: 0.5; }
+.rec-btn:active:not(:disabled) { transform: scale(0.97); transition: transform 100ms ease-out; }
+.rec-help, .rec-note { margin: 0; color: var(--ink-3); font-size: var(--t-footnote); line-height: 1.5; }
+.rec-help { color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .rec-meter-fill, .rec-chevron svg { transition: none; } }
