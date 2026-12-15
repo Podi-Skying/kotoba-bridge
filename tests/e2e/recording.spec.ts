@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('kotoba-bridge:onboarded', '1')
+    localStorage.setItem('kotoba-bridge:onboarded', '1'); localStorage.setItem('kb-release-seen', '9999.12.31')
     if ('speechSynthesis' in window) speechSynthesis.speak = () => {}
     const w = window as unknown as { __deny?: boolean; __recorded?: string[] }
     w.__recorded = []

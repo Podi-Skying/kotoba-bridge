@@ -8,6 +8,7 @@ import { loadReminderPrefs } from '../core/reminderPrefs'
 import { h, icons, svg } from '../ui/dom'
 import { button, paperCard, topBar } from '../ui/components'
 import { soraImage } from '../ui/sora'
+import { releaseDue, showReleaseNote } from '../ui/releaseNote'
 
 export async function homeScreen(app: App): Promise<HTMLElement> {
   const { lesson, settings } = app
@@ -19,6 +20,12 @@ export async function homeScreen(app: App): Promise<HTMLElement> {
   const top = Math.max(1, ...counts)
   const avatar = h('img', { class: 'nav-avatar', src: `${import.meta.env.BASE_URL}art/sora/face.webp`, alt: '', 'aria-hidden': 'true', draggable: 'false' })
   const bar = topBar({ title: 'ことばブリッジ', leading: avatar, onSettings: () => app.go('settings') })
+
+  // After an update: the latest note, once, on the home screen only.
+  if (releaseDue())
+    setTimeout(() => {
+      if (location.hash.replace(/^#\/?/, '') === '' || location.hash.startsWith('#/home')) showReleaseNote()
+    }, 600)
 
   return h(
     'main',

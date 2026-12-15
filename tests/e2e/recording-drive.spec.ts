@@ -17,7 +17,7 @@ async function setup(page: Page, opts: { tokenValid?: boolean; recordings?: Driv
   const mock: Mock = { recordings: opts.recordings ?? [], deleted: [], downloads: [] }
   let n = 0
   await page.addInitScript((valid) => {
-    localStorage.setItem('kotoba-bridge:onboarded', '1')
+    localStorage.setItem('kotoba-bridge:onboarded', '1'); localStorage.setItem('kb-release-seen', '9999.12.31')
     localStorage.setItem('kb-sync-account', JSON.stringify({ email: 'aya@example.com', name: 'Aya' }))
     localStorage.setItem('kb-google-token', JSON.stringify({ value: 'test-token', until: valid ? Date.now() + 3_600_000 : Date.now() - 1000 }))
     Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: async () => ({ getTracks: () => [{ stop() {} }] }) } })

@@ -786,9 +786,6 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .word-tag.due { background: var(--red); color: #fff; }
 .word-tag.rest { background: var(--ink-3); color: #fff; }
 .card-info .list-label small { display: block; color: var(--ink-3); font-size: var(--t-footnote); }
-.reminder-preview-wrap { display: flex; flex-direction: column; gap: 2px; text-align: left; }
-.reminder-preview-wrap small { color: var(--ink-3); font-size: var(--t-footnote); }
-.reminder-preview { font-size: var(--t-subhead); line-height: 1.45; }
 .time-select { appearance: none; -webkit-appearance: none; border: 0; border-radius: 8px; min-height: 44px; padding: 6px 14px; background: var(--paper-2); color: var(--ink); font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; }
 a.list-row { color: inherit; text-decoration: none; }
 
@@ -824,3 +821,27 @@ a.list-row { color: inherit; text-decoration: none; }
 .rec-help, .rec-note { margin: 0; color: var(--ink-3); font-size: var(--t-footnote); line-height: 1.5; }
 .rec-help { color: var(--ink-2); }
 @media (prefers-reduced-motion: reduce) { .rec-meter-fill, .rec-chevron svg { transition: none; } }
+
+/* ------------------------------------------------------------ 新しくなったよ (release note) */
+
+.release-card {
+  position: absolute;
+  left: var(--s-3);
+  right: var(--s-3);
+  bottom: calc(env(safe-area-inset-bottom) + var(--s-3));
+  max-width: 520px;
+  max-height: 84vh;
+  margin: 0 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-4);
+  text-align: left;
+}
+.release-title { margin: 0; font-size: var(--t-title2); font-weight: 800; color: var(--red); outline: none; }
+.release-date { margin: 0; color: var(--ink-3); font-size: var(--t-footnote); }
+.release-list { align-self: stretch; margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--s-2); line-height: 1.5; }
+.release-ok { align-self: stretch; margin-top: var(--s-2); }

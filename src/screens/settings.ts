@@ -1,3 +1,4 @@
+import { showReleaseNote } from '../ui/releaseNote'
 import type { App } from '../app'
 import { parseBackup } from '../core/backup'
 import { voiceQualityLabel } from '../core/audio'
@@ -7,9 +8,7 @@ import { chevron, listRow, listSection, rowIcon, segmented, stepper, toggle, top
 import { chineseVoices, clipCount, onVoicesReady, setPreferredVoice, speak } from '../ui/speech'
 import { setSoundsEnabled } from '../ui/sound'
 import { accountSection } from './account'
-import { allCards, allLogs } from '../store'
-import { pickReminder } from '../data/reminders'
-import { reminderContext } from '../core/reminderContext'
+import { allCards } from '../store'
 import { loadReminderPrefs, saveReminderPrefs } from '../core/reminderPrefs'
 import { icsFileName, REMINDER_TIMES } from '../core/ics'
 import { updateBadge } from '../ui/reminder'
@@ -150,6 +149,7 @@ export async function settingsScreen(app: App): Promise<HTMLElement> {
     fileInput,
     listSection('使い方', [
       listRow(h('span', { class: 'row-with-icon' }, rowIcon('paw', 'gold'), 'はじめにもどる（そら先生の説明）'), chevron(), { onclick: () => app.go('welcome'), 'data-testid': 'settings-welcome' }),
+      listRow(h('span', { class: 'row-with-icon' }, rowIcon('bell', 'gold'), '更新のおしらせ'), chevron(), { onclick: () => showReleaseNote(), 'data-testid': 'settings-release' }),
       listRow(h('span', { class: 'row-with-icon' }, rowIcon('book', 'wood'), 'プライバシーポリシー'), chevron(), {
         onclick: () => location.assign(`${import.meta.env.BASE_URL}privacy.html`),
         'data-testid': 'privacy',
@@ -161,16 +161,7 @@ export async function settingsScreen(app: App): Promise<HTMLElement> {
 /** リマインダー: そら's messages on the home screen, the icon badge and a daily calendar reminder. */
 async function reminderSection(app: App): Promise<HTMLElement> {
   const prefs = loadReminderPrefs()
-  const [cards, logs] = await Promise.all([allCards(), allLogs()])
-  const ctx = reminderContext(app.lesson, cards, logs, app.settings, new Date())
-  const preview = h('span', { class: 'reminder-preview', 'data-testid': 'reminder-preview' })
-  let lastPreview: string | null = prefs.lastId
-  const showPreview = () => {
-    const m = pickReminder(ctx, lastPreview)
-    lastPreview = m.id
-    preview.textContent = m.text
-  }
-  showPreview()
+  const cards = await allCards()
 
   const calendarLink = h(
     'a',
@@ -228,10 +219,6 @@ async function reminderSection(app: App): Promise<HTMLElement> {
       }, 'reminder-on')),
       listRow('時刻', time),
       pushRow,
-      listRow(h('span', { class: 'reminder-preview-wrap' }, h('small', {}, 'そら先生のメッセージ（例）'), preview), h('span', { class: 'list-value' }, 'ほかの例'), {
-        onclick: showPreview,
-        'data-testid': 'reminder-next',
-      }),
       calendarLink,
     ],
     h(
@@ -239,7 +226,7 @@ async function reminderSection(app: App): Promise<HTMLElement> {
       {},
       pushStatus,
       pushNote ? h('span', { 'data-testid': 'push-note' }, pushNote, h('br')) : '',
-      'ホーム画面に出るメッセージは、今の単語や 連続日数に合わせて 毎回かわります（30種類）。ホーム画面に追加したアプリでは、アイコンに 残りの復習の数も出ます（通知を許可したとき）。',
+      'そら先生のメッセージは 毎回ランダムにかわります。どれが出るかは お楽しみ（30種類、今の単語や 連続日数に合わせて）。ホーム画面に追加したアプリでは、アイコンに 残りの復習の数も出ます（通知を許可したとき）。',
       h('br'),
       'カレンダー：上のボタンを押す →「カレンダーに追加」→「完了」。毎日 えらんだ時刻に iPhone が お知らせします。時刻を変えたときは、もう一度 追加してください（古い予定は カレンダーで削除できます）。',
     ),

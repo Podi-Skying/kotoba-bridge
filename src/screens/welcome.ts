@@ -1,6 +1,8 @@
 import type { App } from '../app'
 import { wordById } from '../core/content'
 import { ONBOARDED_KEY, type SoraPose } from '../core/sora'
+import { LAST_SEEN_KEY } from '../core/release'
+import { RELEASE } from '../data/release'
 import { h, icons, svg, type Child } from '../ui/dom'
 import { button, pairCard, speakControls, topBar } from '../ui/components'
 import { enterFrom, horizontalPager, spring } from '../ui/motion'
@@ -9,6 +11,8 @@ import { soraImage } from '../ui/sora'
 export function markOnboarded() {
   try {
     localStorage.setItem(ONBOARDED_KEY, '1')
+    // A new install starts on the current version: no "what's new" for it.
+    if (!localStorage.getItem(LAST_SEEN_KEY)) localStorage.setItem(LAST_SEEN_KEY, RELEASE.version)
   } catch {
     // Private mode: the tour shows again next time, which is harmless.
   }

@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 // columns overlap. Runs on iPhone 15 WebKit like the other e2e tests.
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('kotoba-bridge:onboarded', '1'))
+  await page.addInitScript(() => { localStorage.setItem('kotoba-bridge:onboarded', '1'); localStorage.setItem('kb-release-seen', '9999.12.31') })
 })
 
 interface Report {

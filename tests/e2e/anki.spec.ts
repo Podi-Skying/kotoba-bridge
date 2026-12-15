@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('kotoba-bridge:onboarded', '1')
+    localStorage.setItem('kotoba-bridge:onboarded', '1'); localStorage.setItem('kb-release-seen', '9999.12.31')
     if ('speechSynthesis' in window) speechSynthesis.speak = () => {}
   })
   await page.route('**/audio/**/*.mp3', (r) => r.abort())
@@ -116,16 +116,14 @@ test('word list: search and filters; card info and お休み leave a card out of
   await expect(page.getByTestId('due-count')).toHaveText('4')
 })
 
-test('settings: リマインダー preview changes, time picks the calendar file, banner can be turned off', async ({ page, request, baseURL }) => {
+test('settings: リマインダー has no message preview (random, not chosen), time picks the calendar file, banner can be turned off', async ({ page, request, baseURL }) => {
   await page.goto('./?demo=1#/settings')
-  const preview = page.getByTestId('reminder-preview')
-  await expect(preview).not.toBeEmpty()
-  const seen = new Set([await preview.textContent()])
-  for (let i = 0; i < 4; i++) {
-    await page.getByTestId('reminder-next').click()
-    seen.add(await preview.textContent())
-  }
-  expect(seen.size).toBeGreaterThan(1)
+  await expect(page.getByTestId('reminder-on')).toBeVisible()
+  // Kai: the message is random and not selectable, so it is not shown here.
+  await expect(page.getByTestId('reminder-preview')).toHaveCount(0)
+  await expect(page.getByTestId('reminder-next')).toHaveCount(0)
+  await expect(page.getByText('ほかの例')).toHaveCount(0)
+  await expect(page.getByText('そら先生のメッセージ（例）')).toHaveCount(0)
   await expect(page.getByTestId('calendar')).toHaveAttribute('href', /calendar\/reminder-1900\.ics$/)
   await page.getByTestId('reminder-time').selectOption('07:30')
   await expect(page.getByTestId('calendar')).toHaveAttribute('href', /calendar\/reminder-0730\.ics$/)

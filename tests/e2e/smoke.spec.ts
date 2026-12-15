@@ -24,7 +24,7 @@ async function shot(page: Page, name: string) {
 
 // Most tests start past the welcome tour; the tour has its own tests below.
 test.beforeEach(async ({ page }, info) => {
-  if (!info.title.includes('welcome')) await page.addInitScript(() => localStorage.setItem('kotoba-bridge:onboarded', '1'))
+  if (!info.title.includes('welcome')) await page.addInitScript(() => { localStorage.setItem('kotoba-bridge:onboarded', '1'); localStorage.setItem('kb-release-seen', '9999.12.31') })
 })
 
 test('home shows the core controls', async ({ page }) => {

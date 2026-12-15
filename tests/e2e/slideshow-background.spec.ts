@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('kotoba-bridge:onboarded', '1')
+    localStorage.setItem('kotoba-bridge:onboarded', '1'); localStorage.setItem('kb-release-seen', '9999.12.31')
     localStorage.setItem('kb-slideshow', JSON.stringify({ pause: 1 }))
   })
   await page.route('**/audio/**/*.mp3', (r) => r.fulfill({ path: 'tests/e2e/fixtures/silence.mp3', contentType: 'audio/mpeg' }))

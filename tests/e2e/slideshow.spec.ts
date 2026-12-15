@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('kotoba-bridge:onboarded', '1')
+    localStorage.setItem('kotoba-bridge:onboarded', '1'); localStorage.setItem('kb-release-seen', '9999.12.31')
     if (!localStorage.getItem('kb-slideshow')) localStorage.setItem('kb-slideshow', JSON.stringify({ pause: 1 }))
     // The device voice "speaks" instantly, like a very short utterance.
     if ('speechSynthesis' in window) {

@@ -58,7 +58,7 @@ const expect = baseExpect.configure({ timeout: 15_000 })
 test.use({ actionTimeout: 15_000, serviceWorkers: 'block' })
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('kotoba-bridge:onboarded', '1'))
+  await page.addInitScript(() => { localStorage.setItem('kotoba-bridge:onboarded', '1'); localStorage.setItem('kb-release-seen', '9999.12.31') })
 })
 
 test('sign in with Google on a new iPhone brings the progress from Drive', async ({ page }) => {
